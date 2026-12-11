@@ -6,6 +6,7 @@ import { lp } from "@/i18n/config";
 import { useLang, useT } from "@/i18n/client";
 import { siteText } from "@/lib/data";
 import { Wordmark } from "./brand";
+import { SocialLinks } from "./social-links";
 
 /**
  * Phone: a short colophon. The tab bar already carries navigation, so the link lists are not
@@ -33,6 +34,9 @@ export function SiteFooter() {
             <Wordmark size="lg" />
           </span>
           <p className="mt-5 hidden max-w-sm text-[14px] text-muted md:block">{s.serviceApproach}</p>
+          <nav aria-label={t.footer.follow} className="mt-5 hidden md:block">
+            <SocialLinks />
+          </nav>
         </div>
         <div className="hidden md:block">
           <p className="eyebrow">{t.footer.explore}</p>
@@ -82,6 +86,9 @@ export function SiteFooter() {
             {site.agencyPhone ? ` · ${t.footer.office} ${site.agencyPhone}` : ""}
           </p>
         )}
+        <nav aria-label={t.footer.follow} className="my-3">
+          <SocialLinks />
+        </nav>
         <p className="-my-1 flex items-center gap-1">
           <Link href={lp(lang, "/enquire?intent=viewing")} className="inline-flex min-h-11 items-center text-emerald-text">
             {t.footer.viewing}

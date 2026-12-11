@@ -36,6 +36,7 @@ const en = {
     viewing: "Arrange a viewing",
     consultant: "Consultant",
     privacy: "Privacy notice",
+    follow: "Follow",
     note: "Project information is taken from developer brochures and is subject to change. Images are labelled with their source type. Prices, availability and packages must be confirmed with the consultant. © 2026 aqilgotkeys.",
   },
 
@@ -434,6 +435,7 @@ const en = {
     call: "Call",
     viewing: "Viewing",
     learnMore: "Learn more about Aqil",
+    follow: "Follow aqilgotkeys",
     statDevs: "Developments advised",
     statUnits: "Unit types with plans",
     statHomes: "Homes in these launches (developer totals)",
@@ -543,6 +545,7 @@ const ms: Dict = {
     viewing: "Atur lawatan",
     consultant: "Perunding",
     privacy: "Notis privasi",
+    follow: "Ikuti",
     note: "Maklumat projek diambil daripada brosur pemaju dan tertakluk kepada perubahan. Setiap gambar dilabel mengikut jenis sumbernya. Harga, status unit dan pakej perlu disahkan dengan perunding. © 2026 aqilgotkeys.",
   },
 
@@ -941,6 +944,7 @@ const ms: Dict = {
     call: "Telefon",
     viewing: "Lawatan",
     learnMore: "Kenali Aqil dengan lebih dekat",
+    follow: "Follow aqilgotkeys",
     statDevs: "Projek diuruskan",
     statUnits: "Jenis unit lengkap dengan pelan",
     statHomes: "Jumlah unit dalam projek ini (angka pemaju)",

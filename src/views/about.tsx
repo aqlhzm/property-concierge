@@ -2,6 +2,7 @@ import { CalendarDays, ChevronDown, Phone } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { SocialLinks, socialSameAs } from "@/components/social-links";
 import { SpatialPortrait } from "@/components/spatial-portrait";
 import { WhatsAppIcon } from "@/components/whatsapp";
 import { whatsappHref } from "@/lib/whatsapp";
@@ -12,7 +13,7 @@ import { dict } from "@/i18n/dict";
 import { allProjects, siteText } from "@/lib/data";
 import { formatNum } from "@/lib/format";
 import { IMAGES } from "@/data/projects";
-import { alternates, openGraph } from "@/lib/site";
+import { alternates, openGraph, SITE_URL } from "@/lib/site";
 
 export function aboutMetadata(lang: Lang): Metadata {
   const st = siteText(lang);
@@ -35,8 +36,21 @@ export function AboutView({ lang }: { lang: Lang }) {
     { value: formatNum(homes), label: t.statHomes },
   ];
 
+  const personLd = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: site.consultantName,
+    alternateName: "aqilgotkeys",
+    jobTitle: st.consultantTitle,
+    url: `${SITE_URL}${lp(lang, "/about")}`,
+    image: `${SITE_URL}${site.aboutPortrait}`,
+    areaServed: site.serviceAreas.join(", "),
+    sameAs: socialSameAs(),
+  };
+
   return (
     <div>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personLd).replace(/</g, "\\u003c") }} />
       {/* Profile hero after the owner's reference, on every screen size.
           Phone: the photo fills the screen.
           Desktop: the whole portrait sits sharp in the centre over a blurred, widened copy of itself,
@@ -105,7 +119,12 @@ export function AboutView({ lang }: { lang: Lang }) {
             </Link>
           </nav>
 
-          <a href="#more" aria-label={t.learnMore} className="rise-3 mx-auto mt-3 grid size-11 place-items-center text-white/70 hover:text-white">
+          {/* Official aqilgotkeys accounts, same frosted glass as the contact control */}
+          <nav aria-label={t.follow} className="rise-3 mt-3.5">
+            <SocialLinks variant="photo" className="justify-center" />
+          </nav>
+
+          <a href="#more" aria-label={t.learnMore} className="rise-3 mx-auto mt-1 grid size-11 place-items-center text-white/70 hover:text-white">
             <ChevronDown aria-hidden size={20} />
           </a>
         </div>

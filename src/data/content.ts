@@ -108,7 +108,13 @@ export const site = {
   agencyPhone: null as string | null,
   renRegistration: null as string | null,
   contactEmail: null as string | null,
-  social: { facebook: null, instagram: null, threads: null, tiktok: null } as Record<string, string | null>,
+  /** Official aqilgotkeys accounts, in display order. A null link stays hidden everywhere (About, footer, JSON-LD sameAs). */
+  social: {
+    tiktok: "https://www.tiktok.com/@aqilgotkeys",
+    threads: "https://www.threads.com/@aqilgotkeys",
+    instagram: "https://www.instagram.com/aqilgotkeys/",
+    facebook: null,
+  } as Record<"tiktok" | "threads" | "instagram" | "facebook", string | null>,
   consentText:
     "I agree that Aqil Hazim may contact me about this enquiry and process the details I have provided for that purpose.",
   consentVersion: "v0.1 draft",
