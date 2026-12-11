@@ -39,23 +39,28 @@ const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t 
 const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
 const range = (f: number, a: number, b: number) => clamp01((f - a) / (b - a));
 
-/** WebGL is there and usable */
-function hasWebGL() {
-  try {
-    const c = document.createElement("canvas");
-    return !!(c.getContext("webgl2") || c.getContext("webgl"));
-  } catch {
-    return false;
+/** The drive itself: frames rendered offline in Blender (Cycles), scrubbed by the scroll */
+const DRIVE = { count: 140, size: 800, src: (i: number) => `/journey/drive/${String(i).padStart(3, "0")}.webp` };
+
+/** Load order: a coarse pass first so the whole drive is scrubbable early, then the gaps fill in */
+function loadOrder(n: number) {
+  const seen = new Set<number>();
+  const out: number[] = [];
+  for (const step of [16, 8, 4, 2, 1]) {
+    for (let i = 0; i < n; i += step) seen.add(i);
+    seen.add(n - 1);
+    for (const i of seen) if (!out.includes(i)) out.push(i);
   }
+  return out;
 }
 
 /**
- * The concierge journey as a drive in, in real 3D: the reader's scroll drives the camera through the
- * Wellington Garden gate, round the roundabout, right into the street and up to the front of a semi-D,
- * where the scene hands over to the real photo of the home and its lights come on. Each step of the
- * journey takes its turn along the way.
- * Native scrolling (the page is never hijacked). Three.js loads only when the section comes near, and the
- * frame is drawn only when the scroll moves. With reduced motion or no WebGL, a still layout shows instead.
+ * The concierge journey as a drive in: the reader's scroll drives the camera through the Wellington Garden
+ * gate, round the roundabout, right into the street and up to the front of a semi-D, where the scene hands
+ * over to the real photo of the home and its lights come on. Each step of the journey takes its turn along
+ * the way. The drive is a sequence of frames rendered offline in Blender, drawn to a canvas by scroll.
+ * Native scrolling (the page is never hijacked). Frames load only when the section comes near, coarse first.
+ * With reduced motion, a still layout shows instead.
  */
 export function Journey({ steps }: { steps: JourneyStep[] }) {
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -73,8 +78,8 @@ export function Journey({ steps }: { steps: JourneyStep[] }) {
   const phases = t.journey.phases;
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !hasWebGL()) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-off: respect the reader's motion setting and device
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-off: respect the reader's motion setting
       setMode("still");
       return;
     }
@@ -87,26 +92,65 @@ export function Journey({ steps }: { steps: JourneyStep[] }) {
     let lastStep = -1;
     let lastDone = false;
     let disposed = false;
-    let scene: import("./journey-scene").DriveScene | null = null;
     let loading = false;
+    const ctx = canvas.getContext("2d");
+    const frames: (HTMLImageElement | null)[] = Array(DRIVE.count).fill(null);
+    let drawn = -1;
 
     const stage = wrap.firstElementChild as HTMLElement;
-    const size = () => scene?.resize(stage.clientWidth, stage.clientHeight);
+    const size = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(stage.clientWidth * dpr);
+      canvas.height = Math.round(stage.clientHeight * dpr);
+      drawn = -1;
+    };
+    size();
     const ro = new ResizeObserver(size);
     ro.observe(stage);
+
+    /** Draw the loaded frame nearest to i, cropped to cover the stage */
+    const draw = (i: number) => {
+      if (!ctx) return;
+      let k = -1;
+      for (let d = 0; d < DRIVE.count; d++) {
+        if (frames[i - d]) { k = i - d; break; }
+        if (frames[i + d]) { k = i + d; break; }
+      }
+      if (k < 0 || k === drawn) return;
+      drawn = k;
+      const img = frames[k]!;
+      const cw = canvas.width;
+      const ch = canvas.height;
+      const s = Math.max(cw / img.naturalWidth, ch / img.naturalHeight);
+      const w = img.naturalWidth * s;
+      const h = img.naturalHeight * s;
+      ctx.drawImage(img, (cw - w) / 2, (ch - h) / 2, w, h);
+    };
 
     const load = () => {
       if (loading) return;
       loading = true;
-      import("./journey-scene")
-        .then(({ createDriveScene }) => {
-          if (disposed) return;
-          scene = createDriveScene(canvas);
-          size();
-          scene.setProgress(shown);
-          setReady(true);
-        })
-        .catch(() => !disposed && setMode("still"));
+      const order = loadOrder(DRIVE.count);
+      let next = 0;
+      // A few requests at a time; the first frame reveals the canvas
+      const pull = () => {
+        if (disposed || next >= order.length) return;
+        const i = order[next++];
+        const img = new Image();
+        img.decoding = "async";
+        img.src = DRIVE.src(i);
+        img
+          .decode()
+          .then(() => {
+            if (disposed) return;
+            frames[i] = img;
+            drawn = -1;
+            if (i === 0) setReady(true);
+          })
+          .catch(() => {})
+          .finally(pull);
+      };
+      for (let c = 0; c < 4; c++) pull();
     };
 
     /** Place the photo so image point p sits at the stage's focus, at zoom z over "cover" */
@@ -130,7 +174,7 @@ export function Journey({ steps }: { steps: JourneyStep[] }) {
       const f = shown;
       wrap.style.setProperty("--f", f.toFixed(4));
 
-      scene?.setProgress(Math.min(1, f / ARRIVE_TO));
+      draw(Math.round(Math.min(1, f / ARRIVE_TO) * (DRIVE.count - 1)));
 
       // Arrival: the photo of the home takes over from the 3D street, then a slow dolly to the door
       const vw = stage.clientWidth;
@@ -180,7 +224,6 @@ export function Journey({ steps }: { steps: JourneyStep[] }) {
       io.disconnect();
       ro.disconnect();
       cancelAnimationFrame(raf);
-      scene?.dispose();
     };
   }, [total, phases]);
 

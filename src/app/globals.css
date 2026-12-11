@@ -738,7 +738,7 @@ body {
 }
 /* ── Drive in (3D): gate → roundabout → right turn → front door ── */
 .drive-scene {
-  background: linear-gradient(180deg, #2c3358 0%, #8a5f7a 55%, #e0946a 75%, #1c1f1e 76%);
+  background: linear-gradient(180deg, #8f9cb6 0%, #cdb5ac 50%, #2f2d31 52%, #1d1c1f 100%);
 }
 .drive-canvas {
   display: block;
