@@ -180,6 +180,7 @@ export const projects: Project[] = [
     location: "Bandar Puncak Alam",
     state: "Selangor",
     tagline: "Come home to where verdant landscapes await you.",
+    lifestyle: "Contemporary living with generous family spaces in an established premium township.",
     description:
       "With eye catching and elegant facades, the spacious and well planned terrace homes in Wellington Garden are designed for discerning individuals who value the important things in life. Located in the up and coming district northwest of the Klang Valley, Eco Grandeur is accessible via the LATAR Highway, Guthrie Corridor Expressway and DASH Highway.",
     highlights: [
@@ -244,6 +245,7 @@ export const projects: Project[] = [
     location: "Bandar Puncak Alam",
     state: "Selangor",
     tagline: "Enjoy a life of serenity in a safe and verdant environment.",
+    lifestyle: "More room to grow, with a garden-inspired residential experience designed around family living.",
     description:
       "Wellington Garden brings a new iteration of beautiful, well planned garden homes. With four bedrooms, these homes offer the space to suit your unique requirements. Located in the up and coming district northwest of the Klang Valley, Eco Grandeur is accessible via the LATAR Highway, Guthrie Corridor Expressway and DASH Highway.",
     highlights: [
@@ -308,6 +310,7 @@ export const projects: Project[] = [
     location: "Bandar Puncak Alam",
     state: "Selangor",
     tagline: "A home in a garden. A Modern Victorian haven.",
+    lifestyle: "Experience more generous living spaces in a distinctive linked garden home concept.",
     description:
       "Come home to Norton Garden and be surrounded by lush gardens, a Modern Victorian haven with an exclusive clubhouse designed only for residents. The linked Garden Home offers a semi detached living experience inspired by the Victorian aesthetic, streamlined to reflect modern tastes, with generous and practical spaces for family life. 20 ft back lane gardens extend the garden living experience.",
     highlights: [
@@ -387,6 +390,7 @@ export const projects: Project[] = [
     location: "Rawang",
     state: "Selangor",
     tagline: "Homes of modern nostalgia. Life in rewind.",
+    lifestyle: "Find your own pace by a 7 acre lake park with 26 facilities, away from city traffic.",
     description:
       "Airria Plus is a 59 acre residential development in Kundang, planned around a 7 acre central lake park. The double storey terrace homes pair a clean modern facade with a quieter pace of life: an evening walk by the lake, children playing outside, family close by. Every type has four bedrooms and three bathrooms, including a ground floor bedroom and a first floor study area, and residents share a clubhouse on the lake.",
     highlights: [
