@@ -40,7 +40,11 @@ const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
 const range = (f: number, a: number, b: number) => clamp01((f - a) / (b - a));
 
 /** The drive itself: frames rendered offline in Blender (Cycles), scrubbed by the scroll */
-const DRIVE = { count: 140, size: 800, src: (i: number) => `/journey/drive/${String(i).padStart(3, "0")}.webp` };
+const DRIVE = {
+  count: 140,
+  /** Portrait crop for phones, landscape crop for wider screens, both cut from the same 1440px render */
+  src: (tier: "p" | "l", i: number) => `/journey/drive/${tier}/${String(i).padStart(3, "0")}.webp`,
+};
 
 /** Load order: a coarse pass first so the whole drive is scrubbable early, then the gaps fill in */
 function loadOrder(n: number) {
@@ -93,11 +97,12 @@ export function Journey({ steps }: { steps: JourneyStep[] }) {
     let lastDone = false;
     let disposed = false;
     let loading = false;
+    const stage = wrap.firstElementChild as HTMLElement;
     const ctx = canvas.getContext("2d");
     const frames: (HTMLImageElement | null)[] = Array(DRIVE.count).fill(null);
     let drawn = -1;
+    const tier: "p" | "l" = stage.clientWidth / Math.max(1, stage.clientHeight) < 1 ? "p" : "l";
 
-    const stage = wrap.firstElementChild as HTMLElement;
     const size = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.round(stage.clientWidth * dpr);
@@ -108,23 +113,37 @@ export function Journey({ steps }: { steps: JourneyStep[] }) {
     const ro = new ResizeObserver(size);
     ro.observe(stage);
 
-    /** Draw the loaded frame nearest to i, cropped to cover the stage */
-    const draw = (i: number) => {
-      if (!ctx) return;
-      let k = -1;
+    /** Loaded frame nearest to i (searching outwards), or -1 */
+    const nearest = (i: number) => {
       for (let d = 0; d < DRIVE.count; d++) {
-        if (frames[i - d]) { k = i - d; break; }
-        if (frames[i + d]) { k = i + d; break; }
+        if (frames[i - d]) return i - d;
+        if (frames[i + d]) return i + d;
       }
-      if (k < 0 || k === drawn) return;
-      drawn = k;
-      const img = frames[k]!;
+      return -1;
+    };
+    const paint = (img: HTMLImageElement, alpha: number) => {
       const cw = canvas.width;
       const ch = canvas.height;
       const s = Math.max(cw / img.naturalWidth, ch / img.naturalHeight);
       const w = img.naturalWidth * s;
       const h = img.naturalHeight * s;
-      ctx.drawImage(img, (cw - w) / 2, (ch - h) / 2, w, h);
+      ctx!.globalAlpha = alpha;
+      ctx!.drawImage(img, (cw - w) / 2, (ch - h) / 2, w, h);
+    };
+    /** Draw position x (a fractional frame index): the frame below, with the next one blended over it, so
+     * the drive glides between rendered frames instead of stepping */
+    const draw = (x: number) => {
+      if (!ctx) return;
+      const a = Math.floor(x);
+      const t = x - a;
+      const key = Math.round(x * 24);
+      if (key === drawn) return;
+      const ka = frames[a] ? a : nearest(a);
+      if (ka < 0) return;
+      drawn = key;
+      paint(frames[ka]!, 1);
+      if (ka === a && t > 0.02 && frames[a + 1]) paint(frames[a + 1]!, t);
+      ctx.globalAlpha = 1;
     };
 
     const load = () => {
@@ -138,7 +157,7 @@ export function Journey({ steps }: { steps: JourneyStep[] }) {
         const i = order[next++];
         const img = new Image();
         img.decoding = "async";
-        img.src = DRIVE.src(i);
+        img.src = DRIVE.src(tier, i);
         img
           .decode()
           .then(() => {
@@ -174,7 +193,7 @@ export function Journey({ steps }: { steps: JourneyStep[] }) {
       const f = shown;
       wrap.style.setProperty("--f", f.toFixed(4));
 
-      draw(Math.round(Math.min(1, f / ARRIVE_TO) * (DRIVE.count - 1)));
+      draw(Math.min(1, f / ARRIVE_TO) * (DRIVE.count - 1));
 
       // Arrival: the photo of the home takes over from the 3D street, then a slow dolly to the door
       const vw = stage.clientWidth;
