@@ -101,7 +101,11 @@ export const site = {
     "Personal guidance from your first enquiry to key collection, helping you make the right property decision, navigate the buying process and receive your keys.",
   serviceAreas: ["Bandar Puncak Alam", "Selangor"],
   whatsappNumber: "601155523371",
+  /** MEAS Standard 6: firm name, firm E number, office telephone, REN name and number. Fill these in from
+   * the REN tag and the agency's licence; every line shows in the footer once it is set. Never guess them. */
   agencyName: null as string | null,
+  agencyRegistration: null as string | null,
+  agencyPhone: null as string | null,
   renRegistration: null as string | null,
   contactEmail: null as string | null,
   social: { facebook: null, instagram: null, threads: null, tiktok: null } as Record<string, string | null>,

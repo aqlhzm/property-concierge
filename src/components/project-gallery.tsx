@@ -248,7 +248,7 @@ export function ProjectGallery({ projects, lang = "en" }: { projects: GalleryPro
                     }}
                     className="pg-detail"
                   >
-                    <p className="line-clamp-3 pt-2.5 text-[13.5px] leading-snug text-white/85 sm:text-[14.5px]">{p.lifestyle ?? p.tagline}</p>
+                    <p className="line-clamp-2 pt-2.5 sm:line-clamp-3 text-[13.5px] leading-snug text-white/85 sm:text-[14.5px]">{p.lifestyle ?? p.tagline}</p>
                     <p className="tabular pt-3 text-[12.5px] text-white/70 sm:text-[13px]">
                       {p.bedrooms} {t.card.bed} · {p.bathrooms} {t.card.bath} · {p.lotSize}
                     </p>

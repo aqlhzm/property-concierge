@@ -8,13 +8,16 @@ import { ConsultantPhoto } from "@/components/consultant-photo";
 import { Journey } from "@/components/journey";
 import { HeroSlideshow } from "@/components/hero-slideshow";
 import { ProjectGallery } from "@/components/project-gallery";
-import { SearchBar } from "@/components/search-bar";
 import { WhatsAppFloat, WhatsAppLink } from "@/components/whatsapp";
-import { getGalleryProjects, siteText } from "@/lib/data";
+import { formatRMShort } from "@/lib/format";
+import { getGalleryProjects, getProjects, siteText } from "@/lib/data";
 
 export function HomeView({ lang }: { lang: Lang }) {
   const t = dict(lang).home;
   const st = siteText(lang);
+  const projects = getProjects(lang);
+  // Lowest published price across developments that show one
+  const fromPrice = Math.min(...projects.filter((p) => p.showPrice).map((p) => p.priceMin));
   return (
     <>
       {/* Hero */}
@@ -30,8 +33,16 @@ export function HomeView({ lang }: { lang: Lang }) {
         <div className="hero-copy mx-auto w-full max-w-6xl px-5 pt-32 pb-[calc(var(--tabbar-h)+var(--tabbar-gap)+24px)] sm:px-8 md:pt-40 md:pb-20">
           <p className="eyebrow rise">{t.eyebrow}</p>
           <h1 className="t-hero rise-2 mt-2.5 max-w-[17ch] text-balance sm:mt-3 sm:max-w-3xl">{t.title}</h1>
-          <p className="t-lead rise-3 mt-3 max-w-[34ch] sm:mt-5 sm:max-w-[46ch]">{t.lead}</p>
-          <SearchBar className="rise-3 mt-6 max-w-md sm:mt-8" />
+          <p className="t-lead rise-3 mt-3 max-w-[36ch] sm:mt-5 sm:max-w-[46ch]">{t.lead(formatRMShort(fromPrice, lang))}</p>
+          {/* The page exists to start a conversation: WhatsApp first, browsing second */}
+          <div className="rise-3 mt-6 grid grid-cols-2 gap-2.5 sm:mt-8 sm:flex sm:flex-wrap sm:gap-3">
+            <WhatsAppLink context="general" lang={lang} className="btn btn-primary !min-h-12 !px-3 text-[15px] sm:!px-6">
+              {t.heroWhatsApp}
+            </WhatsAppLink>
+            <Link href={lp(lang, "/projects")} className="btn btn-ghost !min-h-12 !px-3 text-[15px] sm:!px-6">
+              {t.heroBrowse(projects.length)}
+            </Link>
+          </div>
         </div>
       </section>
 

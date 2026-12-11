@@ -119,6 +119,25 @@ export function EnquiryForm({ projects, units }: { projects: Project[]; units: U
         </div>
       )}
 
+      {/* What the buyer wants comes first, as one tap instead of a dropdown */}
+      <fieldset>
+        <legend className="text-[14px] text-muted">
+          {t.help} <span className="text-danger">*</span>
+        </legend>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {INTENTS.map((i) => (
+            <label
+              key={i}
+              className="relative inline-flex min-h-11 cursor-pointer items-center rounded-full border border-line-strong bg-surface-2 px-4 text-[14px] text-text/85 transition-colors duration-200 select-none hover:border-white/30 has-[:checked]:border-emerald-text/70 has-[:checked]:bg-forest has-[:checked]:text-white has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-emerald-text"
+            >
+              <input type="radio" name="intent" value={i} checked={intent === i} onChange={() => setIntent(i)} className="sr-only" />
+              {opt(i)}
+            </label>
+          ))}
+        </div>
+        {errs.intent && <p className="mt-1.5 text-[13px] text-danger">{errs.intent}</p>}
+      </fieldset>
+
       <div className="grid gap-5 sm:grid-cols-2">
         <Field label={t.fullName} name="fullName" required error={errs.fullName}>
           {(p) => <input {...p} name="fullName" autoComplete="name" className="field" required maxLength={100} />}
@@ -143,17 +162,6 @@ export function EnquiryForm({ projects, units }: { projects: Project[]; units: U
       </div>
 
       <div className="grid gap-5 sm:grid-cols-2">
-        <Field label={t.help} name="intent" required error={errs.intent}>
-          {(p) => (
-            <select {...p} name="intent" className="field cursor-pointer" value={intent} onChange={(e) => setIntent(e.target.value)}>
-              {INTENTS.map((i) => (
-                <option key={i} value={i}>
-                  {opt(i)}
-                </option>
-              ))}
-            </select>
-          )}
-        </Field>
         <Field label={t.development} name="projectSlug">
           {(p) => (
             <select {...p} name="projectSlug" className="field cursor-pointer" value={projectSlug} onChange={(e) => setProjectSlug(e.target.value)}>
