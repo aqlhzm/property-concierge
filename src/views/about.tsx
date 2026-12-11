@@ -66,6 +66,8 @@ export function AboutView({ lang }: { lang: Lang }) {
         <div aria-hidden className="absolute inset-0 -z-20 backdrop-blur-[28px] saturate-[1.15] [mask-image:linear-gradient(to_top,black_24%,transparent_42%)] md:[mask-image:linear-gradient(to_top,black_28%,transparent_48%)]" />
         <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgba(9,20,15,0.82)_0%,rgba(12,28,21,0.62)_24%,rgba(12,28,21,0.34)_40%,rgba(12,28,21,0.08)_54%,transparent_64%)] md:bg-[linear-gradient(to_top,rgba(9,20,15,0.82)_0%,rgba(12,28,21,0.62)_30%,rgba(12,28,21,0.34)_50%,rgba(12,28,21,0.08)_64%,transparent_72%)]" />
         <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-28 bg-gradient-to-b from-black/30 to-transparent" />
+        {/* Last stretch settles on the page colour, so the photo melts into the section below with no seam */}
+        <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-24 bg-gradient-to-b from-transparent to-bg" />
 
         <div className="mx-auto w-full max-w-[460px] px-5 pb-[calc(var(--tabbar-h)+var(--tabbar-gap)+20px)] text-center [text-shadow:0_1px_2px_rgba(0,0,0,0.5),0_4px_24px_rgba(0,0,0,0.4)] md:max-w-[520px] md:pb-10">
           <h1 className="rise text-[32px] leading-[1.08] font-bold tracking-tight text-white sm:text-[48px] md:text-[56px]">{site.consultantName}</h1>
@@ -109,7 +111,7 @@ export function AboutView({ lang }: { lang: Lang }) {
         </div>
       </section>
 
-      <section id="more" className="mx-auto max-w-6xl scroll-mt-24 px-5 pt-10 sm:px-8 sm:pt-14">
+      <section id="more" className="reveal mx-auto max-w-6xl scroll-mt-24 px-5 pt-10 sm:px-8 sm:pt-14">
         <p className="mx-auto mb-6 max-w-[34ch] text-center text-[15px] leading-relaxed text-text/90 sm:mb-8 sm:max-w-xl sm:text-[18px]">{st.serviceApproach}</p>
         <dl className="grid grid-cols-3 gap-px overflow-hidden rounded-[20px] border border-line bg-line">
           {stats.map((s) => (
@@ -121,7 +123,7 @@ export function AboutView({ lang }: { lang: Lang }) {
         </dl>
       </section>
 
-      <section className="mx-auto mt-10 grid max-w-6xl gap-3 px-5 sm:mt-16 sm:gap-5 sm:px-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <section className="reveal mx-auto mt-10 grid max-w-6xl gap-3 px-5 sm:mt-16 sm:gap-5 sm:px-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div className="card p-5 sm:p-9">
           <p className="eyebrow">{t.eyebrow}</p>
           <p className="mt-2.5 font-display text-[20px] leading-snug sm:mt-3 sm:text-[26px]">{t.worksTitle}</p>
@@ -140,7 +142,7 @@ export function AboutView({ lang }: { lang: Lang }) {
         </ul>
       </section>
 
-      <section className="mx-auto mt-12 max-w-6xl px-5 text-center sm:mt-16 sm:px-8">
+      <section className="reveal mx-auto mt-12 max-w-6xl px-5 text-center sm:mt-16 sm:px-8">
         <h2 className="t-section">{t.startTitle}</h2>
         <p className="t-lead mx-auto mt-2 max-w-md">{t.startLead}</p>
         <div className="mx-auto mt-6 grid max-w-sm grid-cols-2 gap-2.5 sm:flex sm:max-w-none sm:flex-wrap sm:justify-center sm:gap-3">

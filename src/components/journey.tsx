@@ -8,38 +8,74 @@ import { useLang, useT } from "@/i18n/client";
 
 export type JourneyStep = { n: string; title: string; body: string; online: boolean };
 
-export type JourneyFilm = {
-  /** Scroll-scrubbed film: blueprint (first frame) to the finished home (last frame) */
-  src: string;
-  /** Smaller encode for phones */
-  srcSmall: string;
-  /** VP9 encode for browsers without H.264 */
-  srcVp9: string;
-  /** First frame (blueprint) */
-  poster: string;
-  /** Last frame (finished home), shown with reduced motion */
-  still: string;
-};
-
-/** Share of the scroll that drives the film; the rest holds on the finished home with the CTA. */
+/** Share of the scroll that drives the drive in; the rest holds at the front door with the CTA. */
 const FILM_SHARE = 0.86;
 
+/** Arrival: the real photo of the semi-D at dusk, which the 3D drive hands over to at the front gate. */
+const HOUSE = { w: 1254, h: 1254, src: "/journey/house.webp" };
+/** Front door area of the house, where the camera comes to rest */
+const DOOR = { x: 610, y: 760 };
+/** Lights that switch on as you arrive, in % of the house photo (x, y, size) */
+const LAMPS: [number, number, number][] = [
+  [38.5, 46, 15],
+  [54.5, 44.5, 16],
+  [23, 46, 7],
+  [75, 39, 7],
+  [28.5, 58, 8],
+  [61.5, 56, 8],
+  [35.7, 66.5, 9],
+  [58.8, 66, 9],
+  [3, 65, 7],
+  [94.5, 62.5, 8],
+  [98.5, 61.5, 6],
+];
+/** Share of the drive (0..1) where the 3D street hands over to the photo of the home */
+const ARRIVE_FROM = 0.84;
+const ARRIVE_TO = 0.93;
+
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
+const range = (f: number, a: number, b: number) => clamp01((f - a) / (b - a));
+
+/** The drive itself: frames rendered offline in Blender (Cycles), scrubbed by the scroll */
+const DRIVE = { count: 140, size: 800, src: (i: number) => `/journey/drive/${String(i).padStart(3, "0")}.webp` };
+
+/** Load order: a coarse pass first so the whole drive is scrubbable early, then the gaps fill in */
+function loadOrder(n: number) {
+  const seen = new Set<number>();
+  const out: number[] = [];
+  for (const step of [16, 8, 4, 2, 1]) {
+    for (let i = 0; i < n; i += step) seen.add(i);
+    seen.add(n - 1);
+    for (const i of seen) if (!out.includes(i)) out.push(i);
+  }
+  return out;
+}
+
 /**
- * The concierge journey as a scroll-driven film, in the manner of Apple product pages:
- * the reader's scroll turns a blueprint of a real development into the finished home,
- * while each step of the journey takes its turn on a glass panel. Native scrolling
- * (the page is never hijacked); the film follows the scroll with a light easing.
- * With reduced motion, the finished home and every step show as a still layout.
+ * The concierge journey as a drive in: the reader's scroll drives the camera through the Wellington Garden
+ * gate, round the roundabout, right into the street and up to the front of a semi-D, where the scene hands
+ * over to the real photo of the home and its lights come on. Each step of the journey takes its turn along
+ * the way. The drive is a sequence of frames rendered offline in Blender, drawn to a canvas by scroll.
+ * Native scrolling (the page is never hijacked). Frames load only when the section comes near, coarse first.
+ * With reduced motion, a still layout shows instead.
  */
-export function Journey({ steps, film }: { steps: JourneyStep[]; film: JourneyFilm }) {
+export function Journey({ steps }: { steps: JourneyStep[] }) {
   const wrapRef = useRef<HTMLDivElement>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const house = useRef<HTMLDivElement>(null);
+  const meterRef = useRef<HTMLSpanElement>(null);
+  const phaseRef = useRef<HTMLSpanElement>(null);
   const [mode, setMode] = useState<"film" | "still">("film");
+  const [ready, setReady] = useState(false);
   const [active, setActive] = useState(0);
   const [done, setDone] = useState(false);
   const lang = useLang();
   const t = useT();
   const total = steps.length;
+  const phases = t.journey.phases;
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -48,34 +84,115 @@ export function Journey({ steps, film }: { steps: JourneyStep[]; film: JourneyFi
       return;
     }
     const wrap = wrapRef.current;
-    const video = videoRef.current;
-    if (!wrap || !video) return;
-
-    const h264 = video.canPlayType('video/mp4; codecs="avc1.640028"') !== "";
-    video.src = !h264 ? film.srcVp9 : window.matchMedia("(min-width: 768px)").matches ? film.src : film.srcSmall;
-    video.load();
-    // iOS only paints seeked frames once the video has played: play muted, then pause.
-    video.play().then(() => video.pause()).catch(() => {});
+    const canvas = canvasRef.current;
+    if (!wrap || !canvas) return;
 
     let raf = 0;
     let shown = 0;
     let lastStep = -1;
     let lastDone = false;
+    let disposed = false;
+    let loading = false;
+    const ctx = canvas.getContext("2d");
+    const frames: (HTMLImageElement | null)[] = Array(DRIVE.count).fill(null);
+    let drawn = -1;
+
+    const stage = wrap.firstElementChild as HTMLElement;
+    const size = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(stage.clientWidth * dpr);
+      canvas.height = Math.round(stage.clientHeight * dpr);
+      drawn = -1;
+    };
+    size();
+    const ro = new ResizeObserver(size);
+    ro.observe(stage);
+
+    /** Draw the loaded frame nearest to i, cropped to cover the stage */
+    const draw = (i: number) => {
+      if (!ctx) return;
+      let k = -1;
+      for (let d = 0; d < DRIVE.count; d++) {
+        if (frames[i - d]) { k = i - d; break; }
+        if (frames[i + d]) { k = i + d; break; }
+      }
+      if (k < 0 || k === drawn) return;
+      drawn = k;
+      const img = frames[k]!;
+      const cw = canvas.width;
+      const ch = canvas.height;
+      const s = Math.max(cw / img.naturalWidth, ch / img.naturalHeight);
+      const w = img.naturalWidth * s;
+      const h = img.naturalHeight * s;
+      ctx.drawImage(img, (cw - w) / 2, (ch - h) / 2, w, h);
+    };
+
+    const load = () => {
+      if (loading) return;
+      loading = true;
+      const order = loadOrder(DRIVE.count);
+      let next = 0;
+      // A few requests at a time; the first frame reveals the canvas
+      const pull = () => {
+        if (disposed || next >= order.length) return;
+        const i = order[next++];
+        const img = new Image();
+        img.decoding = "async";
+        img.src = DRIVE.src(i);
+        img
+          .decode()
+          .then(() => {
+            if (disposed) return;
+            frames[i] = img;
+            drawn = -1;
+            if (i === 0) setReady(true);
+          })
+          .catch(() => {})
+          .finally(pull);
+      };
+      for (let c = 0; c < 4; c++) pull();
+    };
+
+    /** Place the photo so image point p sits at the stage's focus, at zoom z over "cover" */
+    const place = (el: HTMLElement | null, p: { x: number; y: number }, z: number, vw: number, vh: number) => {
+      if (!el) return;
+      const s = Math.max(vw / HOUSE.w, vh / HOUSE.h) * z;
+      const cy = vh * (vw < 768 ? 0.38 : 0.5);
+      const x = Math.min(HOUSE.w - vw / 2 / s, Math.max(vw / 2 / s, p.x));
+      const y = Math.min(HOUSE.h - (vh - cy) / s, Math.max(cy / s, p.y));
+      el.style.transform = `translate3d(${(vw / 2 - x * s).toFixed(2)}px, ${(cy - y * s).toFixed(2)}px, 0) scale(${s.toFixed(5)})`;
+    };
+
     const tick = () => {
       const r = wrap.getBoundingClientRect();
       const scrollable = r.height - window.innerHeight;
-      const p = scrollable > 0 ? Math.min(1, Math.max(0, -r.top / scrollable)) : 0;
-      const f = Math.min(1, p / FILM_SHARE);
+      const p = scrollable > 0 ? clamp01(-r.top / scrollable) : 0;
+      const target = Math.min(1, p / FILM_SHARE);
+      // The car follows the scroll with a light easing, so a flick still feels like a glide
+      shown += (target - shown) * 0.1;
+      if (Math.abs(target - shown) < 0.0003) shown = target;
+      const f = shown;
       wrap.style.setProperty("--f", f.toFixed(4));
 
-      // Film follows the scroll with a light easing (never more than ~4 frames behind)
-      const dur = video.duration || 0;
-      if (dur > 0) {
-        shown += (f - shown) * 0.14;
-        if (Math.abs(f - shown) < 0.0005) shown = f;
-        const t = Math.min(dur - 0.04, shown * dur);
-        if (!video.seeking && Math.abs(video.currentTime - t) > 0.01) video.currentTime = t;
+      draw(Math.round(Math.min(1, f / ARRIVE_TO) * (DRIVE.count - 1)));
+
+      // Arrival: the photo of the home takes over from the 3D street, then a slow dolly to the door
+      const vw = stage.clientWidth;
+      const vh = stage.clientHeight;
+      const a = range(f, ARRIVE_FROM, ARRIVE_TO);
+      if (house.current) {
+        house.current.style.opacity = a.toFixed(3);
+        if (a > 0) {
+          const d = range(f, ARRIVE_FROM, 1);
+          place(house.current, { x: lerp(HOUSE.w / 2, DOOR.x, easeInOut(d)), y: lerp(HOUSE.h / 2 + 40, DOOR.y, easeInOut(d)) }, lerp(1.18, 1, easeOut(a)) + 0.1 * easeInOut(d), vw, vh);
+        }
       }
+
+      // Readout: distance to the door and where you are
+      const m = String(Math.round((1 - f) * 320));
+      if (meterRef.current && meterRef.current.textContent !== m) meterRef.current.textContent = m;
+      const phase = phases[f < 0.2 ? 0 : f < 0.52 ? 1 : f < 0.86 ? 2 : 3];
+      if (phaseRef.current && phaseRef.current.textContent !== phase) phaseRef.current.textContent = phase;
 
       const step = Math.min(total - 1, Math.floor(f * total));
       if (step !== lastStep) {
@@ -90,68 +207,92 @@ export function Journey({ steps, film }: { steps: JourneyStep[]; film: JourneyFi
       raf = requestAnimationFrame(tick);
     };
 
-    // Only run while the section is near the screen
+    // Load the 3D scene a screen or so early; only run while the section is near the screen
     const io = new IntersectionObserver(
       ([e]) => {
         cancelAnimationFrame(raf);
-        if (e.isIntersecting) raf = requestAnimationFrame(tick);
+        if (e.isIntersecting) {
+          load();
+          raf = requestAnimationFrame(tick);
+        }
       },
-      { rootMargin: "200px 0px" },
+      { rootMargin: "120% 0px" },
     );
     io.observe(wrap);
     return () => {
+      disposed = true;
       io.disconnect();
+      ro.disconnect();
       cancelAnimationFrame(raf);
     };
-  }, [total, film.src, film.srcSmall, film.srcVp9]);
+  }, [total, phases]);
 
-  /** Jump to a step: scroll to the middle of its part of the film */
+  /** Jump to a step: scroll to the middle of its part of the drive */
   function goTo(i: number) {
     const wrap = wrapRef.current;
     if (!wrap) return;
     const top = wrap.getBoundingClientRect().top + window.scrollY;
     const scrollable = wrap.offsetHeight - window.innerHeight;
-    window.scrollTo({ top: top + ((i + 0.5) / total) * FILM_SHARE * scrollable, behavior: "smooth" });
+    window.scrollTo({ top: top + Math.min(0.99, ((i + 0.5) / total) * FILM_SHARE) * scrollable, behavior: "smooth" });
   }
 
-  if (mode === "still") return <JourneyStill steps={steps} film={film} />;
+  if (mode === "still") return <JourneyStill steps={steps} />;
+
+  const next = done ? null : active + 1 < total ? steps[active + 1] : null;
 
   return (
-    <div ref={wrapRef} className="journey-film relative" style={{ height: `${(total + 1) * 85}svh` }}>
-      <div className="sticky top-0 h-[100svh] overflow-hidden bg-[#0b120e]">
-        {/* Film: full bleed on desktop; full width 16:9 on phones so both homes stay in view */}
-        <div className="film-frame absolute inset-x-0 top-[calc(84px+var(--safe-top))] aspect-video md:inset-0 md:top-0 md:aspect-auto">
-          <video
-            ref={videoRef}
-            poster={film.poster}
-            muted
-            playsInline
-            preload="auto"
-            aria-hidden
-            tabIndex={-1}
-            disablePictureInPicture
-            className="absolute inset-0 h-full w-full object-cover"
-          />
-          {/* Phones: fade the film into the page below it */}
-          <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#0b120e] to-transparent md:hidden" />
+    <div ref={wrapRef} className="journey-film relative" style={{ height: `${(total + 1) * 90}svh` }}>
+      <div className="sticky top-0 h-[100svh] overflow-hidden">
+        {/* Scene: the 3D drive, and the photo of the home it arrives at */}
+        <div aria-hidden className="drive-scene absolute inset-0">
+          <canvas ref={canvasRef} className={`drive-canvas absolute inset-0 size-full ${ready ? "is-ready" : ""}`} />
+          <div ref={house} className="drive-layer drive-house" style={{ width: HOUSE.w, height: HOUSE.h, opacity: 0 }}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- transformed at natural size; next/image would resize it */}
+            <img src={HOUSE.src} alt="" width={HOUSE.w} height={HOUSE.h} loading="lazy" decoding="async" draggable={false} className="drive-house-dim" />
+            {/* eslint-disable-next-line @next/next/no-img-element -- the same photo, lit, fades in over the dimmed one */}
+            <img src={HOUSE.src} alt="" width={HOUSE.w} height={HOUSE.h} loading="lazy" decoding="async" draggable={false} className="drive-house-lit" />
+            {LAMPS.map(([x, y, size], i) => (
+              <span
+                key={i}
+                className="drive-lamp"
+                style={{ left: `${x}%`, top: `${y}%`, width: `${size}%`, ["--i" as string]: i }}
+              />
+            ))}
+          </div>
         </div>
 
-        {/* Desktop legibility: darken the left (copy) and the bottom (progress) */}
-        <div className="pointer-events-none absolute inset-0 hidden bg-[linear-gradient(90deg,rgba(9,14,11,0.9)_0%,rgba(9,14,11,0.72)_26%,rgba(9,14,11,0.28)_46%,transparent_60%)] md:block" />
+        {/* Legibility. Phones: the copy sits low, so the bottom darkens. Desktop: the left darkens. */}
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-[rgba(9,14,11,0.75)] to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[62%] bg-[linear-gradient(to_top,rgba(9,14,11,0.96)_0%,rgba(9,14,11,0.86)_38%,rgba(9,14,11,0.4)_70%,transparent_100%)] md:hidden" />
+        <div className="pointer-events-none absolute inset-0 hidden bg-[linear-gradient(90deg,rgba(9,14,11,0.88)_0%,rgba(9,14,11,0.66)_26%,rgba(9,14,11,0.2)_48%,transparent_62%)] md:block" />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-48 bg-gradient-to-t from-[rgba(9,14,11,0.85)] to-transparent md:block" />
-        <div className="pointer-events-none absolute inset-x-0 top-0 hidden h-36 bg-gradient-to-b from-[rgba(9,14,11,0.7)] to-transparent md:block" />
 
-        {/* Chapters */}
-        <div className="absolute inset-x-0 top-[calc(92px+56.25vw+12px)] mx-auto max-w-6xl px-5 sm:px-8 md:top-1/2 md:-translate-y-1/2">
-          <div className="relative min-h-[230px] md:min-h-[300px] md:max-w-[440px]">
+        {/* Readout: where you are and how far to the door */}
+        <div className="pointer-events-none absolute inset-x-0 top-[calc(64px+var(--safe-top))] px-4 sm:px-8 md:top-[96px]">
+          <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
+            <div aria-hidden className="film-hud inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/35 px-3 py-1.5 text-[11px] font-medium tracking-[0.08em] text-white/90 uppercase backdrop-blur-md md:text-[12px]">
+              <span className="film-hud-dot size-1.5 rounded-full" />
+              <span ref={phaseRef}>{phases[0]}</span>
+              <span className="text-white/35">·</span>
+              <span className="tabular">
+                <span ref={meterRef}>180</span> m
+              </span>
+            </div>
+            <span className="rounded-full bg-black/35 px-2.5 py-1 text-[10.5px] text-white/70 backdrop-blur-md">{t.journey.illustration}</span>
+          </div>
+        </div>
+
+        {/* Copy + progress, anchored low on phones, centred left on desktop */}
+        <div className="absolute inset-x-0 bottom-[calc(var(--tabbar-h)+var(--tabbar-gap)+12px)] mx-auto max-w-6xl px-5 sm:px-8 md:top-1/2 md:bottom-auto md:-translate-y-1/2">
+          <div className="relative min-h-[178px] md:min-h-[300px] md:max-w-[440px]">
             {steps.map((s, i) => (
               <article
                 key={s.n}
                 aria-hidden={i !== active || done}
-                className={`film-chapter absolute inset-x-0 top-0 ${i === active && !done ? "is-active" : i < active || done ? "is-past" : ""}`}
+                className={`film-chapter absolute inset-x-0 bottom-0 md:top-0 md:bottom-auto ${i === active && !done ? "is-active" : i < active || done ? "is-past" : ""}`}
               >
                 <div className="flex items-center gap-3">
-                  <span className="font-display text-[36px] leading-none text-emerald-text tabular md:text-[64px]">{s.n}</span>
+                  <span className="font-display text-[40px] leading-none text-emerald-text tabular md:text-[64px]">{s.n}</span>
                   <span
                     className={`rounded-full px-2.5 py-1 text-[11px] font-medium ${
                       s.online ? "bg-forest text-emerald-text" : "bg-sage-deep text-sage-text"
@@ -160,68 +301,73 @@ export function Journey({ steps, film }: { steps: JourneyStep[]; film: JourneyFi
                     {s.online ? t.journey.onSite : t.journey.withAqil}
                   </span>
                 </div>
-                <h3 className="mt-2 font-display text-[26px] leading-tight text-white md:text-[46px]">{s.title}</h3>
-                <p className="mt-2 max-w-md text-[15px] leading-relaxed text-white/80 md:mt-3 md:text-[17px]">{s.body}</p>
+                <h3 className="mt-2 font-display text-[30px] leading-tight text-white md:text-[46px]">{s.title}</h3>
+                <p className="mt-1.5 max-w-md text-[15px] leading-relaxed text-white/85 md:mt-3 md:text-[17px]">{s.body}</p>
               </article>
             ))}
 
-            {/* Finale: the home is finished; the keys are next */}
-            <div aria-hidden={!done} className={`film-chapter absolute inset-x-0 top-0 ${done ? "is-active" : ""}`}>
-              <span className="grid size-12 place-items-center rounded-full bg-[#f6e2ad]/15 text-[#f6e2ad] ring-1 ring-[#f6e2ad]/40">
+            {/* Finale: you are at the door; the keys are next */}
+            <div aria-hidden={!done} className={`film-chapter film-finale absolute inset-x-0 bottom-0 md:top-0 md:bottom-auto ${done ? "is-active" : ""}`}>
+              <span className="film-key grid size-12 place-items-center rounded-full bg-[#f6e2ad]/15 text-[#f6e2ad] ring-1 ring-[#f6e2ad]/40">
                 <KeyRound size={22} />
               </span>
-              <h3 className="mt-3 font-display text-[26px] leading-tight text-white md:text-[46px]">{t.journey.finaleTitle}</h3>
-              <p className="mt-2 max-w-md text-[15px] text-white/80 md:text-[17px]">{t.journey.finaleBody}</p>
+              <h3 className="mt-3 font-display text-[30px] leading-tight text-white md:text-[46px]">{t.journey.finaleTitle}</h3>
+              <p className="mt-2 max-w-md text-[15px] text-white/85 md:text-[17px]">{t.journey.finaleBody}</p>
               <Link href={lp(lang, "/enquire")} tabIndex={done ? 0 : -1} className="btn btn-primary mt-5">
                 {t.journey.cta} <ArrowRight aria-hidden size={16} />
               </Link>
             </div>
           </div>
-        </div>
 
-        {/* Progress: one segment per step, tap to jump */}
-        <nav
-          aria-label={t.journey.stepsLabel}
-          className="absolute inset-x-0 bottom-[calc(76px+env(safe-area-inset-bottom))] mx-auto max-w-6xl px-5 sm:px-8 md:bottom-8"
-        >
-          <ol className="grid grid-cols-7 gap-1.5">
-            {steps.map((s, i) => (
-              <li key={s.n}>
-                <button
-                  type="button"
-                  onClick={() => goTo(i)}
-                  aria-label={t.journey.stepLabel(s.n, s.title)}
-                  aria-current={i === active && !done ? "step" : undefined}
-                  className="group block w-full py-2 text-left"
-                >
-                  <span className="block h-[3px] overflow-hidden rounded-full bg-white/15">
-                    <span className="film-seg block h-full rounded-full" style={{ ["--i" as string]: i }} />
-                  </span>
-                  <span
-                    className={`mt-2 hidden text-[12px] transition-colors duration-300 md:block ${
-                      i === active && !done ? "text-white" : "text-white/45 group-hover:text-white/75"
-                    }`}
-                  >
-                    {s.title}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ol>
-        </nav>
+          <div className={`mt-4 flex items-center gap-3 pr-14 transition-opacity duration-300 md:mt-8 md:pr-0 ${done ? "pointer-events-none opacity-0" : "opacity-100"}`}>
+            {/* Progress: one segment per step, tap to jump */}
+            <nav aria-label={t.journey.stepsLabel} className="min-w-0 flex-1 md:max-w-[440px]">
+              <ol className="grid grid-cols-7 gap-1.5">
+                {steps.map((s, i) => (
+                  <li key={s.n}>
+                    <button
+                      type="button"
+                      onClick={() => goTo(i)}
+                      aria-label={t.journey.stepLabel(s.n, s.title)}
+                      aria-current={i === active && !done ? "step" : undefined}
+                      className="block w-full py-3"
+                    >
+                      <span className="block h-[3px] overflow-hidden rounded-full bg-white/15">
+                        <span className="film-seg block h-full rounded-full" style={{ ["--i" as string]: i }} />
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+            {/* Up next */}
+            <button
+              type="button"
+              onClick={() => goTo(next ? active + 1 : total)}
+              tabIndex={done ? -1 : 0}
+              className="film-next group hidden min-h-11 shrink-0 items-center gap-2 rounded-full border border-white/12 bg-black/30 py-1.5 pr-3 pl-3.5 text-left text-[13px] backdrop-blur-md md:flex"
+            >
+              <span className="text-white/50">{t.journey.next}</span>
+              <span key={next?.n ?? "keys"} className="film-next-title text-white/90">
+                {next ? next.title : t.journey.keysNext}
+              </span>
+              <ArrowRight aria-hidden size={14} className="text-white/50 transition-transform duration-200 group-hover:translate-x-0.5" />
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   );
 }
 
 /** Reduced motion: the finished home and every step, still. */
-function JourneyStill({ steps, film }: { steps: JourneyStep[]; film: JourneyFilm }) {
+function JourneyStill({ steps }: { steps: JourneyStep[] }) {
   const lang = useLang();
   const t = useT();
   return (
     <div className="mx-auto max-w-6xl px-5 sm:px-8">
-      {/* eslint-disable-next-line @next/next/no-img-element -- still frame of the film, already sized */}
-      <img src={film.still} alt={t.journey.stillAlt} className="aspect-video w-full rounded-[24px] object-cover" />
+      {/* eslint-disable-next-line @next/next/no-img-element -- local, already sized */}
+      <img src={HOUSE.src} alt={t.journey.stillAlt} className="aspect-video w-full rounded-[24px] object-cover" />
       <ol className="mt-6 grid gap-px overflow-hidden rounded-[20px] border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
         {steps.map((s) => (
           <li key={s.n} className="flex flex-col gap-3 bg-surface p-6">

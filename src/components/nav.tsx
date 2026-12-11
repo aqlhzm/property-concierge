@@ -232,34 +232,37 @@ export function MobileTabBar() {
   const t = useT();
   if (isAdminPath(pathname)) return <AdminTabBar pathname={pathname} />;
   return (
-    <nav
-      aria-label={t.nav.primary}
-      data-compact={compact || undefined}
-      className="glass group/tab fixed inset-x-4 bottom-[var(--tabbar-gap)] z-40 mx-auto h-[var(--tabbar-h)] max-w-[400px] rounded-full p-1 transition-[height,inset] duration-300 ease-apple data-[compact]:inset-x-10 data-[compact]:h-12 md:hidden"
-    >
-      <ul className="grid h-full grid-cols-5">
-        {items.map((it) => {
-          const active = isActive(pathname, it.href);
-          const Icon = it.icon;
-          return (
-            <li key={it.href}>
-              <Link
-                href={lp(lang, it.href)}
-                aria-current={active ? "page" : undefined}
-                aria-label={t.nav[it.key]}
-                className={`flex h-full flex-col items-center justify-center gap-[3px] rounded-full transition-colors duration-200 group-data-[compact]/tab:gap-0 ${
-                  active ? "bg-white/[0.09] text-emerald-text" : "text-muted active:bg-white/5"
-                }`}
-              >
-                <Icon aria-hidden size={21} strokeWidth={active ? 2.1 : 1.6} />
-                <span className="text-[10px] leading-none font-medium tracking-[0.01em] transition-[opacity,max-height] duration-200 group-data-[compact]/tab:max-h-0 group-data-[compact]/tab:opacity-0 max-h-3">
-                  {t.nav[it.key]}
-                </span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
+    <>
+      <div aria-hidden className="tabbar-scrim pointer-events-none fixed inset-x-0 bottom-0 z-[29] md:hidden" />
+      <nav
+        aria-label={t.nav.primary}
+        data-compact={compact || undefined}
+        className="glass group/tab fixed inset-x-4 bottom-[var(--tabbar-gap)] z-40 mx-auto h-[var(--tabbar-h)] max-w-[400px] rounded-full p-1 transition-[height,inset] duration-300 ease-apple data-[compact]:inset-x-10 data-[compact]:h-12 md:hidden"
+      >
+        <ul className="grid h-full grid-cols-5">
+          {items.map((it) => {
+            const active = isActive(pathname, it.href);
+            const Icon = it.icon;
+            return (
+              <li key={it.href}>
+                <Link
+                  href={lp(lang, it.href)}
+                  aria-current={active ? "page" : undefined}
+                  aria-label={t.nav[it.key]}
+                  className={`flex h-full flex-col items-center justify-center gap-[3px] rounded-full transition-colors duration-200 group-data-[compact]/tab:gap-0 ${
+                    active ? "bg-white/[0.09] text-emerald-text" : "text-muted active:bg-white/5"
+                  }`}
+                >
+                  <Icon aria-hidden size={21} strokeWidth={active ? 2.1 : 1.6} />
+                  <span className="text-[10px] leading-none font-medium tracking-[0.01em] transition-[opacity,max-height] duration-200 group-data-[compact]/tab:max-h-0 group-data-[compact]/tab:opacity-0 max-h-3">
+                    {t.nav[it.key]}
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+    </>
   );
 }
