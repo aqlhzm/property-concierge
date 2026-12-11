@@ -109,7 +109,7 @@ const en = {
     journeyTitle: "From first discovery to receiving your keys",
     journeyLead: "Scroll to watch a home come together, step by step.",
     consultantEyebrow: "Your consultant",
-    consultantAlt: (name: string) => `Portrait of ${name} in a brown suit, adjusting his watch`,
+    consultantAlt: (name: string) => `${name} standing at a gated community entrance`,
     aboutAqil: "About Aqil",
   },
 
@@ -612,7 +612,7 @@ const ms: Dict = {
     journeyTitle: "Dari carian pertama hingga kunci di tangan",
     journeyLead: "Tatal ke bawah dan lihat sebuah rumah terbina, langkah demi langkah.",
     consultantEyebrow: "Perunding anda",
-    consultantAlt: (name: string) => `Potret ${name} berkot coklat, sedang membetulkan jam tangan`,
+    consultantAlt: (name: string) => `${name} berdiri di pintu masuk kawasan berpagar`,
     aboutAqil: "Kenali Aqil",
   },
 

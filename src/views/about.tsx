@@ -2,6 +2,7 @@ import { CalendarDays, ChevronDown, Phone } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { SpatialPortrait } from "@/components/spatial-portrait";
 import { WhatsAppIcon } from "@/components/whatsapp";
 import { whatsappHref } from "@/lib/whatsapp";
 import { site } from "@/data/content";
@@ -44,18 +45,16 @@ export function AboutView({ lang }: { lang: Lang }) {
       <section className="relative isolate flex h-[100svh] min-h-[640px] flex-col justify-end overflow-hidden md:min-h-[780px]">
         {/* Desktop backdrop: the same photo, widened and softly blurred, so the sharp portrait reads as one wide scene */}
         <div aria-hidden className="absolute inset-0 -z-40 hidden overflow-hidden md:block">
-          <Image src={site.aboutPortrait} alt="" fill sizes="40vw" quality={75} className="scale-110 object-cover object-[50%_30%] blur-2xl saturate-[0.9]" />
+          <Image src={site.aboutPortraitLayers.background} alt="" fill sizes="40vw" quality={75} className="scale-110 object-cover object-[50%_30%] blur-2xl saturate-[0.9]" />
         </div>
         <div aria-hidden className="absolute inset-0 -z-40 hidden bg-[radial-gradient(ellipse_70%_90%_at_50%_40%,transparent_55%,rgba(9,14,11,0.55)_100%)] md:block" />
 
-        {/* Portrait: fills the phone; centred full height on desktop with feathered sides */}
+        {/* Portrait as a spatial scene (person in front of the scene, layered motion): fills the phone; centred full height on desktop with feathered sides */}
         <div className="absolute inset-0 -z-30 md:inset-x-auto md:left-1/2 md:aspect-[4/5] md:h-full md:-translate-x-1/2 md:[mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]">
-          <Image
-            src={site.aboutPortrait}
+          <SpatialPortrait
+            background={site.aboutPortraitLayers.background}
+            subject={site.aboutPortraitLayers.subject}
             alt={t.portraitAlt(site.consultantName, st.consultantTitle)}
-            fill
-            priority
-            quality={90}
             sizes="(min-width: 768px) 82vh, 100vw"
             className="object-cover object-top"
           />

@@ -89,8 +89,10 @@ export const site = {
   consultantPortrait: IMAGES.portrait,
   /** About page portrait: owner-supplied photo at a gated community entrance, cropped 4:5 (served from /public) */
   aboutPortrait: "/about/aqil-profile.webp",
-  /** Home page "Your consultant" panel: seated portrait cropped below the chest, upscaled */
-  consultantFeature: IMAGES.portraitSofaWatch,
+  /** The same photo split for the About page's spatial effect: the scene with Aqil removed, and Aqil cut out (transparent) */
+  aboutPortraitLayers: { background: "/about/aqil-profile-bg.webp", subject: "/about/aqil-profile-fg.webp" },
+  /** Home page "Your consultant" panel: same photo as the About page (4:5) */
+  consultantFeature: "/about/aqil-profile.webp",
   /** Round avatar (About page consultant card): face crop of the seated portrait */
   consultantAvatar: IMAGES.portraitSeatedFace,
   /** Owner to supply a verified biography. Leave empty rather than inventing one. */
