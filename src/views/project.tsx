@@ -174,7 +174,7 @@ export function ProjectView({ slug, lang }: { slug: string; lang: Lang }) {
       </section>
 
       {/* Overview */}
-      <section className="mx-auto mt-12 grid max-w-6xl gap-6 px-5 sm:mt-20 sm:gap-10 sm:px-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]" aria-labelledby="overview">
+      <section className="reveal mx-auto mt-12 grid max-w-6xl gap-6 px-5 sm:mt-20 sm:gap-10 sm:px-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]" aria-labelledby="overview">
         <div>
           <p className="eyebrow !text-sage">{tx.overview}</p>
           <h2 id="overview" className="t-section mt-2">
@@ -214,7 +214,7 @@ export function ProjectView({ slug, lang }: { slug: string; lang: Lang }) {
       {/* Units */}
       <section className="mx-auto mt-12 sm:mt-20 max-w-6xl px-5 sm:px-8" aria-labelledby="units">
         <p className="eyebrow !text-sage">{tx.homes}</p>
-        <h2 id="units" className="t-section mt-2 mb-5 sm:mb-6">
+        <h2 id="units" className="reveal t-section mt-2 mb-5 sm:mb-6">
           {tx.unitTypes(units.length)}
         </h2>
         <UnitExplorer project={project} units={units} />
@@ -226,7 +226,7 @@ export function ProjectView({ slug, lang }: { slug: string; lang: Lang }) {
       </section>
 
       {/* Specs */}
-      <section className="mx-auto mt-12 sm:mt-20 max-w-6xl px-5 sm:px-8" aria-labelledby="specs">
+      <section className="reveal mx-auto mt-12 sm:mt-20 max-w-6xl px-5 sm:px-8" aria-labelledby="specs">
         <h2 id="specs" className="t-section">
           {tx.specs}
         </h2>
@@ -255,7 +255,7 @@ export function ProjectView({ slug, lang }: { slug: string; lang: Lang }) {
       </section>
 
       {/* Location */}
-      <section className="mx-auto mt-12 sm:mt-20 grid max-w-6xl gap-3 px-5 sm:gap-5 sm:px-8 md:grid-cols-2" aria-labelledby="location">
+      <section className="reveal mx-auto mt-12 sm:mt-20 grid max-w-6xl gap-3 px-5 sm:gap-5 sm:px-8 md:grid-cols-2" aria-labelledby="location">
         <div className="rounded-[20px] border border-line bg-surface p-5 sm:p-8">
           <h2 id="location" className="font-display text-[22px] leading-tight sm:text-[30px]">
             {tx.location}
@@ -304,7 +304,7 @@ export function ProjectView({ slug, lang }: { slug: string; lang: Lang }) {
       </section>
 
       {/* Plan financing */}
-      <section className="mx-auto mt-12 sm:mt-20 max-w-6xl px-5 sm:px-8">
+      <section className="reveal mx-auto mt-12 sm:mt-20 max-w-6xl px-5 sm:px-8">
         <div className="flex flex-col items-start justify-between gap-4 rounded-[24px] border border-line p-5 sm:flex-row sm:items-center sm:gap-6 sm:p-10" style={{ background: "linear-gradient(135deg, rgba(47,61,51,0.75), rgba(16,23,18,1) 60%, rgba(28,74,55,0.45))" }}>
           <div>
             <h2 className="font-display text-[22px] leading-tight sm:text-[30px]">{tx.planTitle}</h2>
@@ -321,7 +321,7 @@ export function ProjectView({ slug, lang }: { slug: string; lang: Lang }) {
 
       {/* FAQ */}
       {faqs.length > 0 && (
-        <section className="mx-auto mt-12 sm:mt-20 max-w-3xl px-5 sm:px-8" aria-labelledby="faq">
+        <section className="reveal mx-auto mt-12 sm:mt-20 max-w-3xl px-5 sm:px-8" aria-labelledby="faq">
           <h2 id="faq" className="t-section">
             {tx.faq}
           </h2>
@@ -344,7 +344,7 @@ export function ProjectView({ slug, lang }: { slug: string; lang: Lang }) {
       )}
 
       {/* Particulars */}
-      <section className="mx-auto mt-12 sm:mt-20 max-w-6xl px-5 sm:px-8" aria-labelledby="particulars">
+      <section className="reveal mx-auto mt-12 sm:mt-20 max-w-6xl px-5 sm:px-8" aria-labelledby="particulars">
         <details className="rounded-[20px] border border-line bg-surface">
           <summary id="particulars" className="flex min-h-13 cursor-pointer list-none items-center justify-between px-5 py-3.5 text-[15px] font-medium sm:min-h-14 sm:px-6 sm:py-4 sm:text-[16px]">
             {tx.particulars}

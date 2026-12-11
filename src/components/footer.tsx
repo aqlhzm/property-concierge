@@ -23,7 +23,7 @@ export function SiteFooter() {
     ["/enquire", t.footer.viewing],
   ] as const;
   return (
-    <footer lang={lang === "ms" ? "ms-MY" : undefined} className="mt-16 border-t border-line pb-[calc(var(--tabbar-h)+var(--tabbar-gap)+20px)] sm:mt-24 md:pb-12">
+    <footer lang={lang === "ms" ? "ms-MY" : undefined} className="footer-rule mt-16 pb-[calc(var(--tabbar-h)+var(--tabbar-gap)+20px)] sm:mt-24 md:pb-12">
       <div className="mx-auto grid max-w-6xl gap-10 px-5 pt-8 sm:px-8 sm:pt-12 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <span className="md:hidden">

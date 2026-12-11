@@ -820,3 +820,78 @@ body {
     animation-delay: 3s;
   }
 }
+
+/* ── Seamless page background ────────────────────────────────────────────────
+   The homepage hero's emerald glow is one ellipse centred on the hero's bottom edge: the top half is drawn
+   in the hero (.hero-glow), the bottom half at the top of the page below (.after-hero). Same size, same
+   x position, both over --bg at the seam, so the two halves meet with no visible line. */
+:root {
+  --glow-w: 110vw;
+  --glow-h: 460px;
+  --glow-c: rgba(52, 196, 140, 0.15);
+}
+@media (min-width: 768px) {
+  :root {
+    --glow-w: 80vw;
+    --glow-h: 620px;
+  }
+}
+.hero-glow {
+  background: radial-gradient(ellipse var(--glow-w) var(--glow-h) at 20% 100%, var(--glow-c), transparent 100%);
+}
+.after-hero {
+  background:
+    radial-gradient(ellipse var(--glow-w) var(--glow-h) at 20% 0%, var(--glow-c), transparent 100%),
+    radial-gradient(ellipse 90vw 640px at 100% 34%, rgba(169, 186, 157, 0.055), transparent 100%),
+    radial-gradient(ellipse 100vw 720px at 0% 80%, rgba(52, 196, 140, 0.05), transparent 100%);
+}
+
+/* Footer: a hairline that fades out at both ends instead of a full-width rule */
+.footer-rule {
+  position: relative;
+}
+.footer-rule::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--line-strong) 20%, var(--line-strong) 80%, transparent);
+}
+
+/* Phones: content fades out under the floating tab bar instead of colliding with it */
+.tabbar-scrim {
+  height: calc(var(--tabbar-h) + var(--tabbar-gap) + 36px);
+  background: linear-gradient(
+    to top,
+    rgba(9, 14, 11, 0.9) 0%,
+    rgba(9, 14, 11, 0.72) 38%,
+    rgba(9, 14, 11, 0.28) 72%,
+    rgba(9, 14, 11, 0) 100%
+  );
+}
+
+/* ── Scroll reveal ────────────────────────────────────────────────────────────
+   Sections ease up into place as they scroll in. Pure CSS (scroll-driven animations, Safari 26+, Chrome);
+   browsers without support, and anyone who prefers reduced motion, just see the content. Uses `translate`
+   so it never fights a component's own `transform`. Don't put .reveal around anything with a fixed
+   overlay inside (lightboxes): an animated ancestor would trap it. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: reveal-up linear both;
+      animation-timeline: view();
+      /* A fixed distance, so tall sections are fully in place after the same short scroll as small ones */
+      animation-range: entry 0px entry 220px;
+    }
+  }
+}
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    translate: 0 28px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
