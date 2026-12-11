@@ -3,7 +3,7 @@ import Link from "next/link";
 import { site } from "@/data/content";
 import { lp, type Lang } from "@/i18n/config";
 import { dict } from "@/i18n/dict";
-import { HERO_SLIDES, IMAGES } from "@/data/projects";
+import { HERO_SLIDES } from "@/data/projects";
 import { ConsultantPhoto } from "@/components/consultant-photo";
 import { Journey } from "@/components/journey";
 import { HeroSlideshow } from "@/components/hero-slideshow";
@@ -122,10 +122,7 @@ export function HomeView({ lang }: { lang: Lang }) {
             <p className="t-lead mt-2 max-w-xl sm:mt-3">{t.journeyLead}</p>
           </div>
           <div className="mt-8 sm:mt-10">
-            <Journey
-              steps={dict(lang).journey.steps}
-              film={{ src: IMAGES.journeyFilm, srcSmall: IMAGES.journeyFilmSmall, srcVp9: IMAGES.journeyFilmVp9, poster: IMAGES.journeyPoster, still: IMAGES.journeyStill }}
-            />
+            <Journey steps={dict(lang).journey.steps} />
           </div>
         </section>
 

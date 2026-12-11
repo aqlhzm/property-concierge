@@ -736,55 +736,68 @@ body {
   transform-origin: left center;
   transform: scaleX(clamp(0, calc(var(--f, 0) * 7 - var(--i, 0)), 1));
 }
-/* The film has no hard edges: it feathers into the page at the top and bottom */
-.film-frame {
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 80%, transparent 100%);
-  mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 80%, transparent 100%);
+/* ── Drive in: gate → street → front door ── */
+.drive-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
 }
-@media (min-width: 768px) {
-  .film-frame {
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 86%, transparent 100%);
-    mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 86%, transparent 100%);
-  }
+.drive-layer img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  user-select: none;
+  -webkit-user-drag: none;
 }
-/* Slow push in as the home comes together */
-.film-video {
-  transform: scale(calc(1 + var(--f, 0) * 0.07));
-  transform-origin: 50% 58%;
+.drive-house img {
+  position: absolute;
+  inset: 0;
 }
-/* Drafting light: a thin emerald beam with a soft trail, crossing the frame while the blueprint draws
-   (first ~40% of the film), then gone */
-.film-scan {
-  left: calc(min(1, var(--f, 0) / 0.4) * 100% - 96px);
-  opacity: clamp(0, calc((0.42 - var(--f, 0)) * 16), 1);
-  background:
-    linear-gradient(90deg, transparent 0, transparent calc(100% - 2px), #8ff0c6 calc(100% - 2px)),
-    linear-gradient(90deg, transparent, rgba(95, 220, 166, 0.18) 85%, rgba(95, 220, 166, 0.32));
-  filter: drop-shadow(0 0 8px rgba(95, 220, 166, 0.9));
+/* Before the lights come on: the same photo at blue hour */
+.drive-house-dim {
+  filter: brightness(0.42) saturate(0.7) hue-rotate(-8deg);
+}
+.drive-house-lit {
+  opacity: clamp(0, calc((var(--f, 0) - 0.68) * 6), 1);
+}
+/* Speed lines: thin rays from the centre, only at the edges, strongest mid drive */
+.drive-speed {
+  background: repeating-conic-gradient(from 0deg at 50% 38%, rgba(255, 236, 210, 0.16) 0deg 0.35deg, transparent 0.35deg 4.2deg);
+  -webkit-mask-image: radial-gradient(ellipse 60% 55% at 50% 38%, transparent 35%, #000 100%);
+  mask-image: radial-gradient(ellipse 60% 55% at 50% 38%, transparent 35%, #000 100%);
+  opacity: calc(clamp(0, calc((var(--f, 0) - 0.06) * 6), 1) * clamp(0, calc((0.56 - var(--f, 0)) * 6), 1) * 0.9);
+  transform: scale(calc(1 + var(--f, 0) * 0.6));
+  transform-origin: 50% 38%;
   mix-blend-mode: screen;
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent);
-  mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent);
-}
-/* Glow behind the film: emerald peaks while the lines light up, gold takes over at the finished home */
-.film-glow-emerald {
-  background: radial-gradient(ellipse 70% 55% at 50% 45%, rgba(52, 196, 140, 0.32), transparent 70%);
-  opacity: calc(clamp(0, var(--f, 0) * 3, 1) * clamp(0, calc((0.78 - var(--f, 0)) * 4), 1));
-}
-.film-glow-gold {
-  background: radial-gradient(ellipse 70% 55% at 50% 45%, rgba(246, 210, 140, 0.2), transparent 70%);
-  opacity: clamp(0, calc((var(--f, 0) - 0.6) * 2.5), 1);
 }
 @media (min-width: 768px) {
-  .film-glow {
-    display: none;
+  .drive-speed {
+    background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(255, 236, 210, 0.14) 0deg 0.25deg, transparent 0.25deg 3deg);
+    -webkit-mask-image: radial-gradient(ellipse 55% 55% at 50% 50%, transparent 40%, #000 100%);
+    mask-image: radial-gradient(ellipse 55% 55% at 50% 50%, transparent 40%, #000 100%);
+    transform-origin: 50% 50%;
   }
+}
+
+/* Each light switches on a beat after the last, with a warm bloom */
+.drive-lamp {
+  position: absolute;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 214, 150, 0.85) 0%, rgba(255, 190, 110, 0.35) 30%, rgba(255, 170, 90, 0) 68%);
+  mix-blend-mode: screen;
+  opacity: clamp(0, calc((var(--f, 0) - 0.6 - var(--i, 0) * 0.008) * 18), 1);
+  pointer-events: none;
 }
 /* Build readout: the dot shifts from emerald to warm gold as the home finishes */
 .film-hud-dot {
-  background: #5fdca6;
-  background: color-mix(in oklab, #f6e2ad calc(clamp(0, (var(--f, 0) - 0.6) * 2.5, 1) * 100%), #5fdca6);
-  box-shadow: 0 0 8px currentColor;
-  color: #5fdca6;
+  background: #f6e2ad;
+  box-shadow: 0 0 8px #f6e2ad;
   animation: hud-pulse 1.8s ease-in-out infinite;
 }
 @keyframes hud-pulse {
