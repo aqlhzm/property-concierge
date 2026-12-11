@@ -5,6 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ViewTransition } from "react";
 import { heroTransitionName, ImageBadge, PriceLine, SpotlightBadge } from "@/components/project-card";
+import { ProjectPhotos } from "@/components/project-photos";
 import { SaveButton } from "@/components/save-button";
 import { UnitExplorer } from "@/components/unit-explorer";
 import { WhatsAppFloat, WhatsAppLink } from "@/components/whatsapp";
@@ -12,7 +13,7 @@ import { lp, type Lang } from "@/i18n/config";
 import { dict } from "@/i18n/dict";
 import { allProjects, getFaqs, getNearby, getProject, getUnits } from "@/lib/data";
 import { formatDate, formatRM, sqftRange } from "@/lib/format";
-import { wazeHref } from "@/lib/whatsapp";
+import { whatsappHref, wazeHref } from "@/lib/whatsapp";
 import { IMAGES, OG_BY_SLUG } from "@/data/projects";
 import { alternates, openGraph } from "@/lib/site";
 
@@ -219,31 +220,10 @@ export function ProjectView({ slug, lang }: { slug: string; lang: Lang }) {
         <UnitExplorer project={project} units={units} />
       </section>
 
-      {/* Gallery */}
-      {project.gallery.length > 1 && (
-        <section className="mx-auto mt-12 sm:mt-20 max-w-6xl px-5 sm:px-8" aria-labelledby="gallery">
-          <div className="flex items-baseline justify-between gap-4">
-            <h2 id="gallery" className="t-section">
-              {tx.gallery}
-            </h2>
-            <p className="text-[13px] text-muted sm:hidden">{tx.photosSwipe(project.gallery.length)}</p>
-          </div>
-          {/* Phone: a horizontal shelf that peeks the next photo (App Store style) instead of a long stack */}
-          <div className="scroll-row -mx-5 mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-1 sm:mx-0 sm:mt-6 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0">
-            {project.gallery.map((g) => (
-              <figure key={g.url} className="w-[84%] shrink-0 snap-center overflow-hidden rounded-[20px] border border-line bg-surface sm:w-auto">
-                <div className="relative aspect-[16/10]">
-                  <Image src={g.url} alt={g.caption} fill sizes="(min-width: 640px) 50vw, 100vw" className="object-cover" />
-                  <div className="absolute top-3 left-3">
-                    <ImageBadge label={g.label} lang={lang} />
-                  </div>
-                </div>
-                <figcaption className="truncate px-4 py-3 text-[13px] text-muted sm:text-[14px]">{g.caption}</figcaption>
-              </figure>
-            ))}
-          </div>
-        </section>
-      )}
+      {/* Gallery: exterior, interior (official tours first) and facilities */}
+      <section className="mx-auto mt-12 sm:mt-20 max-w-6xl px-5 sm:px-8" aria-labelledby="gallery">
+        <ProjectPhotos images={project.gallery} tours={project.virtualTours} lang={lang} viewingHref={whatsappHref("viewing", { project: title }, lang)} />
+      </section>
 
       {/* Specs */}
       <section className="mx-auto mt-12 sm:mt-20 max-w-6xl px-5 sm:px-8" aria-labelledby="specs">

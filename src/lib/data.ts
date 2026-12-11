@@ -3,7 +3,7 @@ import { projects } from "@/data/projects";
 import { GALLERY_FIELDS, type GalleryProject, type NearbyPlace, type Project, type UnitType } from "@/data/types";
 import { units } from "@/data/units";
 import type { Lang } from "@/i18n/config";
-import { captionMs, faqsMs, NEARBY_NAMES_MS, PROJECTS_MS, SITE_MS, SPEC_ITEMS_MS, SPEC_VALUES_MS, unitMs } from "@/i18n/data-ms";
+import { captionMs, TOUR_NAMES_MS, faqsMs, NEARBY_NAMES_MS, PROJECTS_MS, SITE_MS, SPEC_ITEMS_MS, SPEC_VALUES_MS, unitMs } from "@/i18n/data-ms";
 
 export const allProjects = [...projects].sort((a, b) => a.featuredOrder - b.featuredOrder);
 
@@ -19,6 +19,7 @@ export function localizeProject(p: Project, lang: Lang): Project {
     heroImage: captionMs(p.heroImage),
     cardImage: p.cardImage ? captionMs(p.cardImage) : undefined,
     gallery: p.gallery.map(captionMs),
+    virtualTours: p.virtualTours?.map((v) => ({ ...v, name: TOUR_NAMES_MS[v.name] ?? v.name })),
     specifications: p.specifications.map((s) => ({
       group: s.group,
       item: SPEC_ITEMS_MS[s.item] ?? s.item,

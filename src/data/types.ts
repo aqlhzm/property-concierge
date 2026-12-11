@@ -1,6 +1,12 @@
-export type ImageLabel = "Actual photograph" | "Show unit" | "CGI" | "Artist's impression";
+export type ImageLabel = "Actual photograph" | "Show unit" | "CGI" | "Artist's impression" | "Illustration";
 
-export type GalleryImage = { url: string; caption: string; label: ImageLabel };
+/** Which tab of the project gallery a picture sits in (untagged pictures count as exterior) */
+export type GallerySet = "exterior" | "interior" | "facilities";
+
+export type GalleryImage = { url: string; caption: string; label: ImageLabel; set?: GallerySet };
+
+/** A developer's own virtual tour, linked (never copied) from the project gallery */
+export type VirtualTour = { name: string; url: string; kind: "Show unit" | "3D tour"; source: string };
 export type Spec = { group: string; item: string; value: string };
 
 /** Each development keeps a subtle identity accent inside the emerald/sage family. */
@@ -30,6 +36,8 @@ export type Project = {
   /** Optional different image for listing cards; the project page hero always uses heroImage */
   cardImage?: GalleryImage;
   gallery: GalleryImage[];
+  /** Official virtual tours on the developer's site, shown on the gallery's interior tab */
+  virtualTours?: VirtualTour[];
   lotSize: string;
   builtUpMin: number;
   builtUpMax: number;
