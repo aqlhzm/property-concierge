@@ -113,7 +113,7 @@ export const site = {
     tiktok: "https://www.tiktok.com/@aqilgotkeys",
     threads: "https://www.threads.com/@aqilgotkeys",
     instagram: "https://www.instagram.com/aqilgotkeys/",
-    facebook: null,
+    facebook: "https://www.facebook.com/titi.tartar.5817",
   } as Record<"tiktok" | "threads" | "instagram" | "facebook", string | null>,
   consentText:
     "I agree that Aqil Hazim may contact me about this enquiry and process the details I have provided for that purpose.",
