@@ -1,5 +1,5 @@
 import type { HeroSlide } from "@/components/hero-slideshow";
-import type { GalleryImage, Project, Spec } from "./types";
+import type { GalleryImage, Project, Spec, VirtualTour } from "./types";
 
 /**
  * Project content migrated from the Base44 app (6b03e14baf639027c969822b) on 23 Nov 2026.
@@ -129,7 +129,38 @@ const gazebo: GalleryImage = {
   url: IMAGES.gazebo,
   caption: "Stargazer's Gazebo, Wellington Garden",
   label: "Artist's impression",
+  set: "facilities",
 };
+
+/**
+ * Owner-supplied illustrations (AI renders in the owner's style, served from /public/gallery, 11 Dec 2026).
+ * They are not developer material and do not show a specific unit, so every one is labelled "Illustration";
+ * the interiors are styling ideas only. Owner to confirm the outdoor scenes match Wellington Garden before launch.
+ */
+const ILLUSTRATION = {
+  terraceFacade: { url: "/gallery/terrace-facade.webp", caption: "Double storey facade, styled", label: "Illustration", set: "exterior" },
+  gardenHomeFacade: { url: "/gallery/garden-home-facade.webp", caption: "Garden home facade and driveway, styled", label: "Illustration", set: "exterior" },
+  gazeboSunset: { url: "/gallery/gazebo-sunset.webp", caption: "Gazebo lawn at sunset", label: "Illustration", set: "facilities" },
+  lakesideWalk: { url: "/gallery/lakeside-walk.webp", caption: "Lakeside walkway", label: "Illustration", set: "facilities" },
+  gatedEntrance: { url: "/gallery/gated-entrance.webp", caption: "Guarded entrance", label: "Illustration", set: "facilities" },
+  living: { url: "/gallery/living-idea.webp", caption: "Living room styling idea", label: "Illustration", set: "interior" },
+  dining: { url: "/gallery/dining-idea.webp", caption: "Dining and dry kitchen styling idea", label: "Illustration", set: "interior" },
+  bedroom: { url: "/gallery/bedroom-idea.webp", caption: "Ground floor bedroom styling idea", label: "Illustration", set: "interior" },
+} satisfies Record<string, GalleryImage>;
+
+/**
+ * Official virtual tours on EcoWorld's Eco Grandeur site (Wellington Garden VR and Norton Garden VR pages),
+ * checked 11 Dec 2026. Linked, never copied: the photos stay on the developer's site.
+ */
+const EG_SOURCE = "EcoWorld Eco Grandeur";
+const WG_TOUR = {
+  showUnit: { name: "Show units, Types G2 & T3", url: "https://ecoworld.my/ecograndeur/360/wellington-garden-home/", kind: "Show unit", source: EG_SOURCE },
+  moveInEasy: { name: "Move-In Easy furnished homes, Types G1, G3 & G4", url: "https://egwellingtonid.panoedge.com/", kind: "Show unit", source: EG_SOURCE },
+  t2: { name: "Terrace Home, Type T2", url: "https://kuula.co/share/collection/7qR4m?logo=0&info=0&fs=1&vr=1&sd=1&initload=0&thumbs=1", kind: "3D tour", source: EG_SOURCE },
+  t3: { name: "Terrace Home, Type T3", url: "https://kuula.co/share/collection/7qwYw?logo=0&info=0&fs=1&vr=1&sd=1&initload=0&thumbs=1", kind: "3D tour", source: EG_SOURCE },
+  g3: { name: "Garden Home, Type G3", url: "https://kuula.co/share/collection/7qtBk?logo=0&info=0&fs=1&vr=1&sd=1&initload=0&thumbs=1", kind: "3D tour", source: EG_SOURCE },
+  g4: { name: "Garden Home, Type G4", url: "https://kuula.co/share/collection/7qyHy?logo=0&info=0&fs=1&vr=1&initload=0&thumbs=1", kind: "3D tour", source: EG_SOURCE },
+} satisfies Record<string, VirtualTour>;
 
 const SALES_GALLERY = {
   name: "EcoWorld Gallery @ Eco Grandeur",
@@ -192,9 +223,17 @@ export const projects: Project[] = [
     facilities: WELLINGTON_FACILITIES,
     heroImage: { url: IMAGES.wellingtonTerrace, caption: "Terrace Homes, Types T2 & T5", label: "Artist's impression" },
     gallery: [
-      { url: IMAGES.wellingtonTerrace, caption: "Terrace Homes, Types T2 & T5", label: "Artist's impression" },
+      { url: IMAGES.wellingtonTerrace, caption: "Terrace Homes, Types T2 & T5", label: "Artist's impression", set: "exterior" },
+      ILLUSTRATION.terraceFacade,
+      ILLUSTRATION.living,
+      ILLUSTRATION.dining,
+      ILLUSTRATION.bedroom,
       gazebo,
+      ILLUSTRATION.gazeboSunset,
+      ILLUSTRATION.lakesideWalk,
+      ILLUSTRATION.gatedEntrance,
     ],
+    virtualTours: [WG_TOUR.showUnit, WG_TOUR.t2, WG_TOUR.t3],
     lotSize: "18' x 65'",
     builtUpMin: 1469,
     builtUpMax: 1694,
@@ -257,9 +296,17 @@ export const projects: Project[] = [
     facilities: WELLINGTON_FACILITIES,
     heroImage: { url: IMAGES.wellingtonSemiD, caption: "Garden Home 24' x 55' (semi detached)", label: "Artist's impression" },
     gallery: [
-      { url: IMAGES.wellingtonSemiD, caption: "Garden Home 24' x 55' (semi detached)", label: "Artist's impression" },
+      { url: IMAGES.wellingtonSemiD, caption: "Garden Home 24' x 55' (semi detached)", label: "Artist's impression", set: "exterior" },
+      ILLUSTRATION.gardenHomeFacade,
+      ILLUSTRATION.living,
+      ILLUSTRATION.dining,
+      ILLUSTRATION.bedroom,
       gazebo,
+      ILLUSTRATION.gazeboSunset,
+      ILLUSTRATION.lakesideWalk,
+      ILLUSTRATION.gatedEntrance,
     ],
+    virtualTours: [WG_TOUR.showUnit, WG_TOUR.moveInEasy, WG_TOUR.g3, WG_TOUR.g4],
     lotSize: "24' x 55'",
     builtUpMin: 1651,
     builtUpMax: 1700,
@@ -321,7 +368,10 @@ export const projects: Project[] = [
     ],
     facilities: ["Exclusive residents' clubhouse", "20 ft back lane gardens"],
     heroImage: { url: IMAGES.norton, caption: "Linked Garden Homes, Types G1 & G2", label: "Artist's impression" },
-    gallery: [{ url: IMAGES.norton, caption: "Linked Garden Homes, Types G1 & G2", label: "Artist's impression" }],
+    gallery: [{ url: IMAGES.norton, caption: "Linked Garden Homes, Types G1 & G2", label: "Artist's impression", set: "exterior" }],
+    virtualTours: [
+      { name: "Garden Home show units", url: "https://ecoworld.my/ecograndeur/360/norton-garden/2_show_units/", kind: "Show unit", source: EG_SOURCE },
+    ],
     lotSize: "32' x 65'",
     builtUpMin: 2090,
     builtUpMax: 2258,
@@ -421,12 +471,12 @@ export const projects: Project[] = [
     heroImage: { url: IMAGES.airriaFacade, caption: "Double storey terrace homes", label: "Artist's impression" },
     cardImage: { url: IMAGES.airriaClubhouse, caption: "Clubhouse and infinity pool by the central lake", label: "Artist's impression" },
     gallery: [
-      { url: IMAGES.airriaFacade, caption: "Double storey terrace homes", label: "Artist's impression" },
-      { url: IMAGES.airriaClubhouse, caption: "Clubhouse and infinity pool by the central lake", label: "Artist's impression" },
-      { url: IMAGES.airriaLakePark, caption: "Central lake park and amphitheatre deck", label: "Artist's impression" },
-      { url: IMAGES.airriaTreeHouse, caption: "Tree house overlooking the lake", label: "Artist's impression" },
-      { url: IMAGES.airriaPlayground, caption: "Kids playground at the clubhouse", label: "Artist's impression" },
-      { url: IMAGES.airriaAerial, caption: "Aerial view of the 59 acre development", label: "Artist's impression" },
+      { url: IMAGES.airriaFacade, caption: "Double storey terrace homes", label: "Artist's impression", set: "exterior" },
+      { url: IMAGES.airriaAerial, caption: "Aerial view of the 59 acre development", label: "Artist's impression", set: "exterior" },
+      { url: IMAGES.airriaClubhouse, caption: "Clubhouse and infinity pool by the central lake", label: "Artist's impression", set: "facilities" },
+      { url: IMAGES.airriaLakePark, caption: "Central lake park and amphitheatre deck", label: "Artist's impression", set: "facilities" },
+      { url: IMAGES.airriaTreeHouse, caption: "Tree house overlooking the lake", label: "Artist's impression", set: "facilities" },
+      { url: IMAGES.airriaPlayground, caption: "Kids playground at the clubhouse", label: "Artist's impression", set: "facilities" },
     ],
     lotSize: "20' x 65' to 22' x 68'",
     builtUpMin: 2046,

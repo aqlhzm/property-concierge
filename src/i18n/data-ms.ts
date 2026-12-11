@@ -208,6 +208,26 @@ export const CAPTIONS_MS: Record<string, string> = {
   "Tree house overlooking the lake": "Rumah pokok menghadap tasik",
   "Kids playground at the clubhouse": "Taman permainan kanak-kanak di clubhouse",
   "Aerial view of the 59 acre development": "Pandangan udara projek seluas 59 ekar",
+  "Stargazer's Gazebo, Wellington Garden": "Stargazer's Gazebo, Wellington Garden",
+  "Double storey facade, styled": "Fasad rumah dua tingkat, digayakan",
+  "Garden home facade and driveway, styled": "Fasad garden home dan laluan kereta, digayakan",
+  "Gazebo lawn at sunset": "Laman gazebo waktu senja",
+  "Lakeside walkway": "Laluan pejalan kaki tepi tasik",
+  "Guarded entrance": "Pintu masuk berpengawal",
+  "Living room styling idea": "Idea hiasan ruang tamu",
+  "Dining and dry kitchen styling idea": "Idea hiasan ruang makan dan dapur kering",
+  "Ground floor bedroom styling idea": "Idea hiasan bilik tidur tingkat bawah",
+};
+
+/** Virtual tour names */
+export const TOUR_NAMES_MS: Record<string, string> = {
+  "Show units, Types G2 & T3": "Show unit, Jenis G2 & T3",
+  "Move-In Easy furnished homes, Types G1, G3 & G4": "Rumah berperabot Move-In Easy, Jenis G1, G3 & G4",
+  "Terrace Home, Type T2": "Terrace Home, Jenis T2",
+  "Terrace Home, Type T3": "Terrace Home, Jenis T3",
+  "Garden Home, Type G3": "Garden Home, Jenis G3",
+  "Garden Home, Type G4": "Garden Home, Jenis G4",
+  "Garden Home show units": "Show unit Garden Home",
 };
 
 export const SPEC_ITEMS_MS: Record<string, string> = {
