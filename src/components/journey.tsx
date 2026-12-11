@@ -34,12 +34,15 @@ const FILM_SHARE = 0.86;
 export function Journey({ steps, film }: { steps: JourneyStep[]; film: JourneyFilm }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const pctRef = useRef<HTMLSpanElement>(null);
+  const phaseRef = useRef<HTMLSpanElement>(null);
   const [mode, setMode] = useState<"film" | "still">("film");
   const [active, setActive] = useState(0);
   const [done, setDone] = useState(false);
   const lang = useLang();
   const t = useT();
   const total = steps.length;
+  const phases = t.journey.phases;
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -67,6 +70,12 @@ export function Journey({ steps, film }: { steps: JourneyStep[]; film: JourneyFi
       const p = scrollable > 0 ? Math.min(1, Math.max(0, -r.top / scrollable)) : 0;
       const f = Math.min(1, p / FILM_SHARE);
       wrap.style.setProperty("--f", f.toFixed(4));
+
+      // Build readout: percentage and phase follow the film
+      const pct = String(Math.round(f * 100));
+      if (pctRef.current && pctRef.current.textContent !== pct) pctRef.current.textContent = pct;
+      const phase = phases[f < 0.34 ? 0 : f < 0.62 ? 1 : 2];
+      if (phaseRef.current && phaseRef.current.textContent !== phase) phaseRef.current.textContent = phase;
 
       // Film follows the scroll with a light easing (never more than ~4 frames behind)
       const dur = video.duration || 0;
@@ -103,7 +112,7 @@ export function Journey({ steps, film }: { steps: JourneyStep[]; film: JourneyFi
       io.disconnect();
       cancelAnimationFrame(raf);
     };
-  }, [total, film.src, film.srcSmall, film.srcVp9]);
+  }, [total, film.src, film.srcSmall, film.srcVp9, phases]);
 
   /** Jump to a step: scroll to the middle of its part of the film */
   function goTo(i: number) {
@@ -116,11 +125,19 @@ export function Journey({ steps, film }: { steps: JourneyStep[]; film: JourneyFi
 
   if (mode === "still") return <JourneyStill steps={steps} film={film} />;
 
+  const next = done ? null : active + 1 < total ? steps[active + 1] : null;
+
   return (
     <div ref={wrapRef} className="journey-film relative" style={{ height: `${(total + 1) * 85}svh` }}>
-      <div className="sticky top-0 h-[100svh] overflow-hidden bg-[#0b120e]">
-        {/* Film: full bleed on desktop; full width 16:9 on phones so both homes stay in view */}
-        <div className="film-frame absolute inset-x-0 top-[calc(84px+var(--safe-top))] aspect-video md:inset-0 md:top-0 md:aspect-auto">
+      {/* Transparent stage: the page's own soft light shows through, so there are no hard bands above or below */}
+      <div className="sticky top-0 flex h-[100svh] flex-col overflow-hidden pt-[calc(60px+var(--safe-top))] pb-[calc(var(--tabbar-h)+var(--tabbar-gap)+12px)] md:block md:p-0">
+        {/* Light behind the film: emerald while the blueprint glows, warm gold once the home is finished */}
+        <div aria-hidden className="film-glow film-glow-emerald pointer-events-none absolute inset-x-0 top-0 h-[70%] md:h-full" />
+        <div aria-hidden className="film-glow film-glow-gold pointer-events-none absolute inset-x-0 top-0 h-[70%] md:h-full" />
+
+        {/* Film: 3:2 on phones (both homes stay in view, larger than a 16:9 strip), full bleed on desktop.
+            Edges feather into the page; the camera pushes in slowly as the home comes together. */}
+        <div className="film-frame relative aspect-[3/2] w-full shrink-0 overflow-hidden md:absolute md:inset-0 md:aspect-auto">
           <video
             ref={videoRef}
             poster={film.poster}
@@ -130,59 +147,30 @@ export function Journey({ steps, film }: { steps: JourneyStep[]; film: JourneyFi
             aria-hidden
             tabIndex={-1}
             disablePictureInPicture
-            className="absolute inset-0 h-full w-full object-cover"
+            className="film-video absolute inset-0 h-full w-full object-cover"
           />
-          {/* Phones: fade the film into the page below it */}
-          <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#0b120e] to-transparent md:hidden" />
+          {/* Drafting light: sweeps across while the blueprint is being drawn */}
+          <div aria-hidden className="film-scan pointer-events-none absolute inset-y-0 w-24" />
+
+          {/* Build readout */}
+          <div aria-hidden className="film-hud pointer-events-none absolute bottom-[23%] left-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/35 px-3 py-1.5 text-[11px] font-medium tracking-[0.08em] text-white/90 uppercase backdrop-blur-md sm:left-8 md:right-8 md:bottom-[24%] md:left-auto md:text-[12px]">
+            <span className="film-hud-dot size-1.5 rounded-full" />
+            <span ref={phaseRef}>{t.journey.phases[0]}</span>
+            <span className="text-white/35">·</span>
+            <span className="tabular">
+              {t.journey.built} <span ref={pctRef}>0</span>%
+            </span>
+          </div>
         </div>
 
         {/* Desktop legibility: darken the left (copy) and the bottom (progress) */}
         <div className="pointer-events-none absolute inset-0 hidden bg-[linear-gradient(90deg,rgba(9,14,11,0.9)_0%,rgba(9,14,11,0.72)_26%,rgba(9,14,11,0.28)_46%,transparent_60%)] md:block" />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-48 bg-gradient-to-t from-[rgba(9,14,11,0.85)] to-transparent md:block" />
-        <div className="pointer-events-none absolute inset-x-0 top-0 hidden h-36 bg-gradient-to-b from-[rgba(9,14,11,0.7)] to-transparent md:block" />
 
-        {/* Chapters */}
-        <div className="absolute inset-x-0 top-[calc(92px+56.25vw+12px)] mx-auto max-w-6xl px-5 sm:px-8 md:top-1/2 md:-translate-y-1/2">
-          <div className="relative min-h-[230px] md:min-h-[300px] md:max-w-[440px]">
-            {steps.map((s, i) => (
-              <article
-                key={s.n}
-                aria-hidden={i !== active || done}
-                className={`film-chapter absolute inset-x-0 top-0 ${i === active && !done ? "is-active" : i < active || done ? "is-past" : ""}`}
-              >
-                <div className="flex items-center gap-3">
-                  <span className="font-display text-[36px] leading-none text-emerald-text tabular md:text-[64px]">{s.n}</span>
-                  <span
-                    className={`rounded-full px-2.5 py-1 text-[11px] font-medium ${
-                      s.online ? "bg-forest text-emerald-text" : "bg-sage-deep text-sage-text"
-                    }`}
-                  >
-                    {s.online ? t.journey.onSite : t.journey.withAqil}
-                  </span>
-                </div>
-                <h3 className="mt-2 font-display text-[26px] leading-tight text-white md:text-[46px]">{s.title}</h3>
-                <p className="mt-2 max-w-md text-[15px] leading-relaxed text-white/80 md:mt-3 md:text-[17px]">{s.body}</p>
-              </article>
-            ))}
-
-            {/* Finale: the home is finished; the keys are next */}
-            <div aria-hidden={!done} className={`film-chapter absolute inset-x-0 top-0 ${done ? "is-active" : ""}`}>
-              <span className="grid size-12 place-items-center rounded-full bg-[#f6e2ad]/15 text-[#f6e2ad] ring-1 ring-[#f6e2ad]/40">
-                <KeyRound size={22} />
-              </span>
-              <h3 className="mt-3 font-display text-[26px] leading-tight text-white md:text-[46px]">{t.journey.finaleTitle}</h3>
-              <p className="mt-2 max-w-md text-[15px] text-white/80 md:text-[17px]">{t.journey.finaleBody}</p>
-              <Link href={lp(lang, "/enquire")} tabIndex={done ? 0 : -1} className="btn btn-primary mt-5">
-                {t.journey.cta} <ArrowRight aria-hidden size={16} />
-              </Link>
-            </div>
-          </div>
-        </div>
-
-        {/* Progress: one segment per step, tap to jump */}
+        {/* Progress: one segment per step, tap to jump. Phones: right under the film, in sync with it. */}
         <nav
           aria-label={t.journey.stepsLabel}
-          className="absolute inset-x-0 bottom-[calc(76px+env(safe-area-inset-bottom))] mx-auto max-w-6xl px-5 sm:px-8 md:bottom-8"
+          className="relative z-10 mx-auto -mt-2 w-full max-w-6xl shrink-0 px-5 sm:px-8 md:absolute md:inset-x-0 md:bottom-8 md:mt-0"
         >
           <ol className="grid grid-cols-7 gap-1.5">
             {steps.map((s, i) => (
@@ -192,9 +180,9 @@ export function Journey({ steps, film }: { steps: JourneyStep[]; film: JourneyFi
                   onClick={() => goTo(i)}
                   aria-label={t.journey.stepLabel(s.n, s.title)}
                   aria-current={i === active && !done ? "step" : undefined}
-                  className="group block w-full py-2 text-left"
+                  className="group block w-full py-2.5 text-left"
                 >
-                  <span className="block h-[3px] overflow-hidden rounded-full bg-white/15">
+                  <span className="block h-[3px] overflow-hidden rounded-full bg-white/12">
                     <span className="film-seg block h-full rounded-full" style={{ ["--i" as string]: i }} />
                   </span>
                   <span
@@ -209,6 +197,66 @@ export function Journey({ steps, film }: { steps: JourneyStep[]; film: JourneyFi
             ))}
           </ol>
         </nav>
+
+        {/* Chapters */}
+        <div className="relative mx-auto mt-3 flex w-full max-w-6xl flex-1 flex-col px-5 sm:px-8 md:absolute md:inset-x-0 md:top-1/2 md:mt-0 md:block md:flex-none md:-translate-y-1/2">
+          <div className="relative min-h-[150px] flex-1 md:min-h-[300px] md:max-w-[440px]">
+            {steps.map((s, i) => (
+              <article
+                key={s.n}
+                aria-hidden={i !== active || done}
+                className={`film-chapter absolute inset-x-0 top-0 ${i === active && !done ? "is-active" : i < active || done ? "is-past" : ""}`}
+              >
+                <div className="flex items-center gap-3">
+                  <span className="font-display text-[40px] leading-none text-emerald-text tabular md:text-[64px]">{s.n}</span>
+                  <span
+                    className={`rounded-full px-2.5 py-1 text-[11px] font-medium ${
+                      s.online ? "bg-forest text-emerald-text" : "bg-sage-deep text-sage-text"
+                    }`}
+                  >
+                    {s.online ? t.journey.onSite : t.journey.withAqil}
+                  </span>
+                </div>
+                <h3 className="mt-2 font-display text-[28px] leading-tight text-white md:text-[46px]">{s.title}</h3>
+                <p className="mt-2 max-w-md text-[15px] leading-relaxed text-white/80 md:mt-3 md:text-[17px]">{s.body}</p>
+              </article>
+            ))}
+
+            {/* Finale: the home is finished; the keys are next */}
+            <div aria-hidden={!done} className={`film-chapter film-finale absolute inset-x-0 top-0 ${done ? "is-active" : ""}`}>
+              <span className="film-key grid size-12 place-items-center rounded-full bg-[#f6e2ad]/15 text-[#f6e2ad] ring-1 ring-[#f6e2ad]/40">
+                <KeyRound size={22} />
+              </span>
+              <h3 className="mt-3 font-display text-[28px] leading-tight text-white md:text-[46px]">{t.journey.finaleTitle}</h3>
+              <p className="mt-2 max-w-md text-[15px] text-white/80 md:text-[17px]">{t.journey.finaleBody}</p>
+              <Link href={lp(lang, "/enquire")} tabIndex={done ? 0 : -1} className="btn btn-primary mt-5">
+                {t.journey.cta} <ArrowRight aria-hidden size={16} />
+              </Link>
+            </div>
+          </div>
+
+          {/* Up next: what the following step is, so the screen reads as a path, not a single slide */}
+          <button
+            type="button"
+            onClick={() => goTo(next ? active + 1 : total)}
+            tabIndex={done ? -1 : 0}
+            aria-hidden={done}
+            className={`film-next group mt-1 flex [@media(max-height:620px)]:hidden min-h-11 shrink-0 items-center gap-3 self-start rounded-full border border-white/10 bg-white/[0.04] py-1.5 pr-4 pl-1.5 text-left transition-opacity duration-300 md:mt-6 ${
+              done ? "pointer-events-none opacity-0" : "opacity-100"
+            }`}
+          >
+            <span className="grid size-8 place-items-center rounded-full bg-white/[0.06] text-emerald-text">
+              {next ? <span className="font-display text-[14px] tabular">{next.n}</span> : <KeyRound aria-hidden size={14} />}
+            </span>
+            <span className="text-[13px] leading-tight">
+              <span className="block text-[10.5px] tracking-[0.14em] text-white/50 uppercase">{t.journey.next}</span>
+              <span key={next?.n ?? "keys"} className="film-next-title block text-white/90">
+                {next ? next.title : t.journey.keysNext}
+              </span>
+            </span>
+            <ArrowRight aria-hidden size={15} className="ml-1 text-white/45 transition-transform duration-200 group-hover:translate-x-0.5" />
+          </button>
+        </div>
       </div>
     </div>
   );

@@ -132,6 +132,10 @@ const en = {
     stepLabel: (n: string, title: string) => `Step ${n}: ${title}`,
     stillAlt: "The finished home, Wellington Garden",
     ready: "Ready to start? Tell Aqil what you need and he will shortlist for you.",
+    next: "Next",
+    keysNext: "Your keys",
+    phases: ["Blueprint", "Taking shape", "Finished home"] as string[],
+    built: "Built",
   },
 
   consultantPhoto: { view: "View portrait", viewLabel: (name: string) => `View ${name}'s portrait`, dialog: (name: string) => `${name}, portrait`, close: "Close portrait" },
@@ -635,6 +639,10 @@ const ms: Dict = {
     stepLabel: (n: string, title: string) => `Langkah ${n}: ${title}`,
     stillAlt: "Rumah yang telah siap, Wellington Garden",
     ready: "Sedia untuk bermula? Beritahu Aqil apa yang anda perlukan dan dia akan cadangkan pilihan yang sesuai.",
+    next: "Seterusnya",
+    keysNext: "Kunci rumah",
+    phases: ["Pelan", "Mula terbentuk", "Rumah siap"],
+    built: "Siap",
   },
 
   consultantPhoto: { view: "Lihat potret", viewLabel: (name: string) => `Lihat potret ${name}`, dialog: (name: string) => `Potret ${name}`, close: "Tutup potret" },

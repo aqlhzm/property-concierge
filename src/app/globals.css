@@ -736,17 +736,115 @@ body {
   transform-origin: left center;
   transform: scaleX(clamp(0, calc(var(--f, 0) * 7 - var(--i, 0)), 1));
 }
-.film-frame::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  box-shadow: inset 0 0 120px rgba(9, 14, 11, 0.55);
+/* The film has no hard edges: it feathers into the page at the top and bottom */
+.film-frame {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 80%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 80%, transparent 100%);
+}
+@media (min-width: 768px) {
+  .film-frame {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 86%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 86%, transparent 100%);
+  }
+}
+/* Slow push in as the home comes together */
+.film-video {
+  transform: scale(calc(1 + var(--f, 0) * 0.07));
+  transform-origin: 50% 58%;
+}
+/* Drafting light: a thin emerald beam with a soft trail, crossing the frame while the blueprint draws
+   (first ~40% of the film), then gone */
+.film-scan {
+  left: calc(min(1, var(--f, 0) / 0.4) * 100% - 96px);
+  opacity: clamp(0, calc((0.42 - var(--f, 0)) * 16), 1);
+  background:
+    linear-gradient(90deg, transparent 0, transparent calc(100% - 2px), #8ff0c6 calc(100% - 2px)),
+    linear-gradient(90deg, transparent, rgba(95, 220, 166, 0.18) 85%, rgba(95, 220, 166, 0.32));
+  filter: drop-shadow(0 0 8px rgba(95, 220, 166, 0.9));
+  mix-blend-mode: screen;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent);
+}
+/* Glow behind the film: emerald peaks while the lines light up, gold takes over at the finished home */
+.film-glow-emerald {
+  background: radial-gradient(ellipse 70% 55% at 50% 45%, rgba(52, 196, 140, 0.32), transparent 70%);
+  opacity: calc(clamp(0, var(--f, 0) * 3, 1) * clamp(0, calc((0.78 - var(--f, 0)) * 4), 1));
+}
+.film-glow-gold {
+  background: radial-gradient(ellipse 70% 55% at 50% 45%, rgba(246, 210, 140, 0.2), transparent 70%);
+  opacity: clamp(0, calc((var(--f, 0) - 0.6) * 2.5), 1);
+}
+@media (min-width: 768px) {
+  .film-glow {
+    display: none;
+  }
+}
+/* Build readout: the dot shifts from emerald to warm gold as the home finishes */
+.film-hud-dot {
+  background: #5fdca6;
+  background: color-mix(in oklab, #f6e2ad calc(clamp(0, (var(--f, 0) - 0.6) * 2.5, 1) * 100%), #5fdca6);
+  box-shadow: 0 0 8px currentColor;
+  color: #5fdca6;
+  animation: hud-pulse 1.8s ease-in-out infinite;
+}
+@keyframes hud-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+/* Each line of a step arrives a beat after the one before */
+.film-chapter.is-active > * {
+  animation: chapter-line 640ms var(--ease) both;
+}
+.film-chapter.is-active > :nth-child(2) {
+  animation-delay: 70ms;
+}
+.film-chapter.is-active > :nth-child(3) {
+  animation-delay: 140ms;
+}
+.film-chapter.is-active > :nth-child(4) {
+  animation-delay: 210ms;
+}
+@keyframes chapter-line {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(4px);
+  }
+}
+/* Finale: the key turns into place with a warm halo */
+.film-finale.is-active .film-key {
+  animation: key-turn 900ms var(--spring) both;
+  box-shadow: 0 0 0 0 rgba(246, 226, 173, 0.5);
+}
+@keyframes key-turn {
+  0% {
+    opacity: 0;
+    transform: rotate(-70deg) scale(0.6);
+    box-shadow: 0 0 0 0 rgba(246, 226, 173, 0.55);
+  }
+  60% {
+    box-shadow: 0 0 0 18px rgba(246, 226, 173, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+    box-shadow: 0 0 0 0 rgba(246, 226, 173, 0);
+  }
+}
+.film-next-title {
+  animation: chapter-line 480ms var(--ease) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .film-chapter {
     transition: none !important;
+  }
+  .film-chapter.is-active > *,
+  .film-finale.is-active .film-key,
+  .film-next-title,
+  .film-hud-dot {
+    animation: none !important;
   }
 }
 
