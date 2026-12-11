@@ -425,7 +425,7 @@ const en = {
 
   about: {
     eyebrow: "How Aqil works",
-    portraitAlt: (name: string, title: string) => `${name}, ${title}, holding a house key`,
+    portraitAlt: (name: string, title: string) => `${name}, ${title}, at a gated community entrance`,
     contact: "Contact Aqil",
     call: "Call",
     viewing: "Viewing",
@@ -928,7 +928,7 @@ const ms: Dict = {
 
   about: {
     eyebrow: "Cara Aqil bekerja",
-    portraitAlt: (name: string, title: string) => `${name}, ${title}, memegang kunci rumah`,
+    portraitAlt: (name: string, title: string) => `${name}, ${title}, di pintu masuk kawasan berpagar`,
     contact: "Hubungi Aqil",
     call: "Telefon",
     viewing: "Lawatan",

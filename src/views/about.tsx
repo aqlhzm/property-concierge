@@ -2,7 +2,6 @@ import { CalendarDays, ChevronDown, Phone } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { PortraitMotion } from "@/components/portrait-motion";
 import { WhatsAppIcon } from "@/components/whatsapp";
 import { whatsappHref } from "@/lib/whatsapp";
 import { site } from "@/data/content";
@@ -39,17 +38,18 @@ export function AboutView({ lang }: { lang: Lang }) {
     <div>
       {/* Profile hero after the owner's reference, on every screen size.
           Phone: the photo fills the screen.
-          Desktop: the whole portrait sits sharp in the centre; the screen's sides continue the
-          photo's own sage wall (colours sampled from its edges), so it reads as one wide photo.
+          Desktop: the whole portrait sits sharp in the centre over a blurred, widened copy of itself,
+          so it reads as one wide photo.
           Blur only sits low, behind the content, as in the reference. */}
       <section className="relative isolate flex h-[100svh] min-h-[640px] flex-col justify-end overflow-hidden md:min-h-[780px]">
-        {/* Desktop wall extension (sampled from the photo's left and right edges) */}
-        <div aria-hidden className="absolute inset-y-0 left-0 -z-40 hidden w-1/2 bg-[linear-gradient(to_bottom,#696b58_0%,#727560_22%,#7a7d68_50%,#6c6958_66%,#747762_100%)] md:block" />
-        <div aria-hidden className="absolute inset-y-0 right-0 -z-40 hidden w-1/2 bg-[linear-gradient(to_bottom,#bfc1a2_0%,#b3b697_22%,#c1c3a3_48%,#9a9d84_62%,#776f5e_74%,#666957_100%)] md:block" />
+        {/* Desktop backdrop: the same photo, widened and softly blurred, so the sharp portrait reads as one wide scene */}
+        <div aria-hidden className="absolute inset-0 -z-40 hidden overflow-hidden md:block">
+          <Image src={site.aboutPortrait} alt="" fill sizes="40vw" quality={75} className="scale-110 object-cover object-[50%_30%] blur-2xl saturate-[0.9]" />
+        </div>
         <div aria-hidden className="absolute inset-0 -z-40 hidden bg-[radial-gradient(ellipse_70%_90%_at_50%_40%,transparent_55%,rgba(9,14,11,0.55)_100%)] md:block" />
 
         {/* Portrait: fills the phone; centred full height on desktop with feathered sides */}
-        <div className="absolute inset-0 -z-30 md:inset-x-auto md:left-1/2 md:aspect-[3291/4096] md:h-full md:-translate-x-1/2 md:[mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]">
+        <div className="absolute inset-0 -z-30 md:inset-x-auto md:left-1/2 md:aspect-[4/5] md:h-full md:-translate-x-1/2 md:[mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]">
           <Image
             src={site.aboutPortrait}
             alt={t.portraitAlt(site.consultantName, st.consultantTitle)}
@@ -57,13 +57,7 @@ export function AboutView({ lang }: { lang: Lang }) {
             priority
             quality={90}
             sizes="(min-width: 768px) 82vh, 100vw"
-            className="object-cover object-[50%_12%] md:object-top"
-          />
-          {/* Same photo, moving subtly; fades in over the still once playing */}
-          <PortraitMotion
-            large={site.aboutPortraitVideo.large}
-            small={site.aboutPortraitVideo.small}
-            className="object-cover object-[50%_12%] md:object-top"
+            className="object-cover object-top"
           />
         </div>
 

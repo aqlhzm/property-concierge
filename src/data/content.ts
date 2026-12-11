@@ -87,14 +87,12 @@ export const site = {
   consultantName: "Aqil Hazim",
   consultantTitle: "Property Consultant",
   consultantPortrait: IMAGES.portrait,
-  /** About page portrait: owner-supplied keys photo, lighting graded and upscaled to 4K */
-  aboutPortrait: IMAGES.portraitKeys,
+  /** About page portrait: owner-supplied photo at a gated community entrance, cropped 4:5 (served from /public) */
+  aboutPortrait: "/about/aqil-profile.webp",
   /** Home page "Your consultant" panel: seated portrait cropped below the chest, upscaled */
   consultantFeature: IMAGES.portraitSofaWatch,
   /** Round avatar (About page consultant card): face crop of the seated portrait */
   consultantAvatar: IMAGES.portraitSeatedFace,
-  /** Subtle motion loop of the same portrait: 1080 for desktop, 720 for phones */
-  aboutPortraitVideo: { large: IMAGES.portraitKeysLoop, small: IMAGES.portraitKeysLoopSmall },
   /** Owner to supply a verified biography. Leave empty rather than inventing one. */
   consultantBio: "",
   serviceApproach:
