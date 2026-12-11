@@ -128,22 +128,17 @@ export function Journey({ steps }: { steps: JourneyStep[] }) {
       const w = img.naturalWidth * s;
       const h = img.naturalHeight * s;
       ctx!.globalAlpha = alpha;
+      ctx!.imageSmoothingQuality = "high";
       ctx!.drawImage(img, (cw - w) / 2, (ch - h) / 2, w, h);
     };
-    /** Draw position x (a fractional frame index): the frame below, with the next one blended over it, so
-     * the drive glides between rendered frames instead of stepping */
+    /** Draw position x (a fractional frame index) as one whole, sharp frame. Frames are never blended:
+     * a cross dissolve between two camera positions shows as a double exposure (ghosting) on the houses. */
     const draw = (x: number) => {
       if (!ctx) return;
-      const a = Math.floor(x);
-      const t = x - a;
-      const key = Math.round(x * 24);
-      if (key === drawn) return;
-      const ka = frames[a] ? a : nearest(a);
-      if (ka < 0) return;
-      drawn = key;
-      paint(frames[ka]!, 1);
-      if (ka === a && t > 0.02 && frames[a + 1]) paint(frames[a + 1]!, t);
-      ctx.globalAlpha = 1;
+      const i = nearest(Math.round(x));
+      if (i < 0 || i === drawn) return;
+      drawn = i;
+      paint(frames[i]!, 1);
     };
 
     const load = () => {
@@ -281,10 +276,11 @@ export function Journey({ steps }: { steps: JourneyStep[] }) {
         </div>
 
         {/* Legibility. Phones: the copy sits low, so the bottom darkens. Desktop: the left darkens. */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-[rgba(9,14,11,0.75)] to-transparent" />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[62%] bg-[linear-gradient(to_top,rgba(9,14,11,0.96)_0%,rgba(9,14,11,0.86)_38%,rgba(9,14,11,0.4)_70%,transparent_100%)] md:hidden" />
+        {/* Both edges start in the page colour itself, so the film melts into the sections above and below with no line */}
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-[22%] bg-[linear-gradient(to_bottom,#090e0b_0%,rgba(9,14,11,0.82)_30%,rgba(9,14,11,0.35)_65%,transparent_100%)]" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[62%] bg-[linear-gradient(to_top,#090e0b_0%,rgba(9,14,11,0.9)_34%,rgba(9,14,11,0.42)_70%,transparent_100%)] md:hidden" />
         <div className="pointer-events-none absolute inset-0 hidden bg-[linear-gradient(90deg,rgba(9,14,11,0.88)_0%,rgba(9,14,11,0.66)_26%,rgba(9,14,11,0.2)_48%,transparent_62%)] md:block" />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-48 bg-gradient-to-t from-[rgba(9,14,11,0.85)] to-transparent md:block" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-56 bg-[linear-gradient(to_top,#090e0b_0%,rgba(9,14,11,0.7)_40%,transparent_100%)] md:block" />
 
         {/* Readout: where you are and how far to the door */}
         <div className="pointer-events-none absolute inset-x-0 top-[calc(64px+var(--safe-top))] px-4 sm:px-8 md:top-[96px]">
