@@ -53,7 +53,13 @@ export function SiteFooter() {
               {site.consultantName} · {s.consultantTitle}
             </li>
             {site.renRegistration && <li>REN {site.renRegistration}</li>}
-            {site.agencyName && <li>{site.agencyName}</li>}
+            {site.agencyName && (
+              <li>
+                {site.agencyName}
+                {site.agencyRegistration ? ` (${site.agencyRegistration})` : ""}
+              </li>
+            )}
+            {site.agencyPhone && <li>{t.footer.office}: {site.agencyPhone}</li>}
             <li>
               <Link href={lp(lang, "/privacy")} className="inline-flex min-h-9 items-center hover:text-text">
                 {t.footer.privacy}
@@ -69,6 +75,13 @@ export function SiteFooter() {
           {site.consultantName} · {s.consultantTitle}
           {site.renRegistration ? ` · REN ${site.renRegistration}` : ""}
         </p>
+        {site.agencyName && (
+          <p>
+            {site.agencyName}
+            {site.agencyRegistration ? ` (${site.agencyRegistration})` : ""}
+            {site.agencyPhone ? ` · ${t.footer.office} ${site.agencyPhone}` : ""}
+          </p>
+        )}
         <p className="-my-1 flex items-center gap-1">
           <Link href={lp(lang, "/enquire?intent=viewing")} className="inline-flex min-h-11 items-center text-emerald-text">
             {t.footer.viewing}

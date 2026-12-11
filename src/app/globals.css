@@ -522,7 +522,8 @@ body {
 .pg-card {
   position: relative;
   display: block;
-  aspect-ratio: 4 / 5.4;
+  /* Tall enough on phones for the longer Malay copy without the panel reaching the badges */
+  aspect-ratio: 4 / 5.7;
   overflow: hidden;
   isolation: isolate;
   border-radius: 26px;
@@ -535,6 +536,11 @@ body {
   transition:
     border-color 240ms var(--ease),
     box-shadow 420ms var(--ease);
+}
+@media (min-width: 640px) {
+  .pg-card {
+    aspect-ratio: 4 / 5.4;
+  }
 }
 @media (min-width: 768px) {
   .pg-card {

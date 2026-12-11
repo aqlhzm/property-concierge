@@ -28,6 +28,7 @@ const en = {
   },
 
   footer: {
+    office: "Office",
     explore: "Explore",
     developments: "Developments",
     compare: "Compare",
@@ -75,7 +76,10 @@ const en = {
   home: {
     eyebrow: "Property advisory · Selangor",
     title: "Good living starts somewhere.",
-    lead: "A space to unwind. A neighbourhood to belong to. A place to grow into the life you envision. Whatever home looks like to you, Aqil helps you find it.",
+    lead: (from: string) =>
+      `Four bedroom landed homes in Bandar Puncak Alam and Kundang, from ${from}. Every figure here comes from the developer's own brochure, and Aqil stays with you from the first viewing to your keys.`,
+    heroWhatsApp: "WhatsApp Aqil",
+    heroBrowse: (n: number) => `View ${n} projects`,
     heroNote: "Artist's impression",
     devEyebrow: "Now advising",
     devTitle: "Featured projects",
@@ -143,6 +147,7 @@ const en = {
     builtUpSuffix: "built up",
     availability: "Availability and pricing",
     explore: (name: string) => `Explore ${name}`,
+    view: "Explore",
   },
 
   browser: {
@@ -414,7 +419,7 @@ const en = {
     learnMore: "Learn more about Aqil",
     statDevs: "Developments advised",
     statUnits: "Unit types with plans",
-    statHomes: "Homes across launches",
+    statHomes: "Homes in these launches (developer totals)",
     worksTitle: "Clear, honest guidance at every step, so you can decide with confidence.",
     principles: [
       {
@@ -513,6 +518,7 @@ const ms: Dict = {
   },
 
   footer: {
+    office: "Pejabat",
     explore: "Terokai",
     developments: "Projek",
     compare: "Banding projek",
@@ -560,7 +566,10 @@ const ms: Dict = {
   home: {
     eyebrow: "Khidmat nasihat hartanah · Selangor",
     title: "Hidup yang baik bermula dari rumah.",
-    lead: "Ruang untuk berehat. Kejiranan yang terasa seperti keluarga. Tempat untuk membina hidup yang anda impikan. Apa jua erti rumah bagi anda, Aqil sedia membantu anda menemuinya.",
+    lead: (from: string) =>
+      `Rumah landed empat bilik di Bandar Puncak Alam dan Kundang, dari ${from}. Setiap angka di sini diambil daripada brochure pemaju sendiri, dan Aqil bersama anda dari viewing pertama hingga kunci di tangan.`,
+    heroWhatsApp: "WhatsApp Aqil",
+    heroBrowse: (n: number) => `Lihat ${n} projek`,
     heroNote: "Gambaran artis",
     devEyebrow: "Sedang ditawarkan",
     devTitle: "Projek pilihan",
@@ -628,6 +637,7 @@ const ms: Dict = {
     builtUpSuffix: "keluasan binaan",
     availability: "Status unit dan harga",
     explore: (name: string) => `Terokai ${name}`,
+    view: "Terokai",
   },
 
   browser: {
@@ -899,7 +909,7 @@ const ms: Dict = {
     learnMore: "Kenali Aqil dengan lebih dekat",
     statDevs: "Projek diuruskan",
     statUnits: "Jenis unit lengkap dengan pelan",
-    statHomes: "Unit rumah dalam pelancaran",
+    statHomes: "Jumlah unit dalam projek ini (angka pemaju)",
     worksTitle: "Panduan yang jelas dan jujur di setiap langkah, supaya anda membuat keputusan dengan yakin.",
     principles: [
       {

@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ViewTransition } from "react";
-import { heroTransitionName, ImageBadge, SpotlightBadge } from "@/components/project-card";
+import { heroTransitionName, ImageBadge, PriceLine, SpotlightBadge } from "@/components/project-card";
 import { SaveButton } from "@/components/save-button";
 import { UnitExplorer } from "@/components/unit-explorer";
 import { WhatsAppFloat, WhatsAppLink } from "@/components/whatsapp";
@@ -124,6 +124,11 @@ export function ProjectView({ slug, lang }: { slug: string; lang: Lang }) {
           </div>
           <p className="rise-2 mt-1 text-[15px] leading-snug text-p-accent sm:text-[24px]">{project.productLabel.replace(/ x /g, "\u00a0x\u00a0")}</p>
           <p className="rise-3 mt-2.5 max-w-xl font-display text-[15px] italic text-muted sm:mt-4 sm:text-[19px]">{project.tagline}</p>
+          {/* Phones: the price answers the first question before any scrolling (key facts sit below the fold) */}
+          <p className="rise-3 mt-3 sm:hidden">
+            <span className="block text-[12px] text-white/70">{project.showPrice ? project.priceRangeLabel : tx.price}</span>
+            <PriceLine project={project} lang={lang} className="text-[19px] font-medium text-white" />
+          </p>
           <div className="rise-3 mt-5 grid grid-cols-2 gap-2.5 sm:mt-8 sm:flex sm:flex-wrap sm:gap-3">
             <WhatsAppLink
               context="project_overview"
