@@ -11,13 +11,8 @@ export type JourneyStep = { n: string; title: string; body: string; online: bool
 /** Share of the scroll that drives the drive in; the rest holds at the front door with the CTA. */
 const FILM_SHARE = 0.86;
 
-/** The scene: Wellington Garden's gate (split into two depth layers) and the semi-D at dusk. */
-const GATE = { w: 1171, h: 1280, front: "/journey/gate-front.webp", back: "/journey/gate-back.webp" };
+/** Arrival: the real photo of the semi-D at dusk, which the 3D drive hands over to at the front gate. */
 const HOUSE = { w: 1254, h: 1254, src: "/journey/house.webp" };
-/** Where the camera starts (gate framed), the arch it flies through, and the end of the street beyond */
-const GATE_START = { x: 585, y: 900 };
-const ARCH = { x: 388, y: 925 };
-const STREET_END = { x: 440, y: 985 };
 /** Front door area of the house, where the camera comes to rest */
 const DOOR = { x: 610, y: 760 };
 /** Lights that switch on as you arrive, in % of the house photo (x, y, size) */
@@ -34,6 +29,9 @@ const LAMPS: [number, number, number][] = [
   [94.5, 62.5, 8],
   [98.5, 61.5, 6],
 ];
+/** Share of the drive (0..1) where the 3D street hands over to the photo of the home */
+const ARRIVE_FROM = 0.84;
+const ARRIVE_TO = 0.93;
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -41,22 +39,32 @@ const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t 
 const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
 const range = (f: number, a: number, b: number) => clamp01((f - a) / (b - a));
 
+/** WebGL is there and usable */
+function hasWebGL() {
+  try {
+    const c = document.createElement("canvas");
+    return !!(c.getContext("webgl2") || c.getContext("webgl"));
+  } catch {
+    return false;
+  }
+}
+
 /**
- * The concierge journey as a drive in: the reader's scroll flies the camera through the Wellington Garden
- * gate, down the street, and brings it to rest at the front door of a home whose lights come on, while each
- * step of the journey takes its turn. The gate is two depth layers (the structure cut out in front, the
- * street behind it with the structure painted out), so the arch really passes the camera.
- * Native scrolling (the page is never hijacked); only transform and opacity change per frame.
- * With reduced motion, the finished home and every step show as a still layout.
+ * The concierge journey as a drive in, in real 3D: the reader's scroll drives the camera through the
+ * Wellington Garden gate, round the roundabout, right into the street and up to the front of a semi-D,
+ * where the scene hands over to the real photo of the home and its lights come on. Each step of the
+ * journey takes its turn along the way.
+ * Native scrolling (the page is never hijacked). Three.js loads only when the section comes near, and the
+ * frame is drawn only when the scroll moves. With reduced motion or no WebGL, a still layout shows instead.
  */
 export function Journey({ steps }: { steps: JourneyStep[] }) {
   const wrapRef = useRef<HTMLDivElement>(null);
-  const gateFront = useRef<HTMLDivElement>(null);
-  const gateBack = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
   const house = useRef<HTMLDivElement>(null);
   const meterRef = useRef<HTMLSpanElement>(null);
   const phaseRef = useRef<HTMLSpanElement>(null);
   const [mode, setMode] = useState<"film" | "still">("film");
+  const [ready, setReady] = useState(false);
   const [active, setActive] = useState(0);
   const [done, setDone] = useState(false);
   const lang = useLang();
@@ -65,74 +73,81 @@ export function Journey({ steps }: { steps: JourneyStep[] }) {
   const phases = t.journey.phases;
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-off: respect the reader's motion setting
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !hasWebGL()) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-off: respect the reader's motion setting and device
       setMode("still");
       return;
     }
     const wrap = wrapRef.current;
-    if (!wrap) return;
+    const canvas = canvasRef.current;
+    if (!wrap || !canvas) return;
 
     let raf = 0;
     let shown = 0;
     let lastStep = -1;
     let lastDone = false;
+    let disposed = false;
+    let scene: import("./journey-scene").DriveScene | null = null;
+    let loading = false;
 
-    /** Place an image (natural size w x h) so that image point p sits at the stage centre, at zoom z over "cover" */
-    const place = (el: HTMLElement | null, w: number, h: number, p: { x: number; y: number }, z: number, vw: number, vh: number) => {
+    const stage = wrap.firstElementChild as HTMLElement;
+    const size = () => scene?.resize(stage.clientWidth, stage.clientHeight);
+    const ro = new ResizeObserver(size);
+    ro.observe(stage);
+
+    const load = () => {
+      if (loading) return;
+      loading = true;
+      import("./journey-scene")
+        .then(({ createDriveScene }) => {
+          if (disposed) return;
+          scene = createDriveScene(canvas);
+          size();
+          scene.setProgress(shown);
+          setReady(true);
+        })
+        .catch(() => !disposed && setMode("still"));
+    };
+
+    /** Place the photo so image point p sits at the stage's focus, at zoom z over "cover" */
+    const place = (el: HTMLElement | null, p: { x: number; y: number }, z: number, vw: number, vh: number) => {
       if (!el) return;
-      const cover = Math.max(vw / w, vh / h);
-      const s = cover * z;
-      // Phones: the copy sits low, so the point of interest sits above centre
+      const s = Math.max(vw / HOUSE.w, vh / HOUSE.h) * z;
       const cy = vh * (vw < 768 ? 0.38 : 0.5);
-      // Keep the image covering the stage: clamp the focus so no edge comes into view
-      const x = Math.min(w - vw / 2 / s, Math.max(vw / 2 / s, p.x));
-      const y = Math.min(h - (vh - cy) / s, Math.max(cy / s, p.y));
+      const x = Math.min(HOUSE.w - vw / 2 / s, Math.max(vw / 2 / s, p.x));
+      const y = Math.min(HOUSE.h - (vh - cy) / s, Math.max(cy / s, p.y));
       el.style.transform = `translate3d(${(vw / 2 - x * s).toFixed(2)}px, ${(cy - y * s).toFixed(2)}px, 0) scale(${s.toFixed(5)})`;
     };
 
     const tick = () => {
       const r = wrap.getBoundingClientRect();
       const scrollable = r.height - window.innerHeight;
-      const p = scrollable > 0 ? Math.min(1, Math.max(0, -r.top / scrollable)) : 0;
+      const p = scrollable > 0 ? clamp01(-r.top / scrollable) : 0;
       const target = Math.min(1, p / FILM_SHARE);
-      // The camera follows the scroll with a light easing, so a flick still feels like a glide
-      shown += (target - shown) * 0.12;
-      if (Math.abs(target - shown) < 0.0004) shown = target;
+      // The car follows the scroll with a light easing, so a flick still feels like a glide
+      shown += (target - shown) * 0.1;
+      if (Math.abs(target - shown) < 0.0003) shown = target;
       const f = shown;
       wrap.style.setProperty("--f", f.toFixed(4));
 
-      const stage = wrap.firstElementChild as HTMLElement;
+      scene?.setProgress(Math.min(1, f / ARRIVE_TO));
+
+      // Arrival: the photo of the home takes over from the 3D street, then a slow dolly to the door
       const vw = stage.clientWidth;
       const vh = stage.clientHeight;
-
-      // 1. Through the gate (0 to 0.44): the structure rushes past faster than the street behind it
-      const g = range(f, 0, 0.44);
-      const ge = easeInOut(g);
-      const focus = { x: lerp(GATE_START.x, ARCH.x, easeOut(g)), y: lerp(GATE_START.y, ARCH.y, easeOut(g)) };
-      const z0 = vw < 768 ? 1.18 : 1;
-      place(gateFront.current, GATE.w, GATE.h, focus, z0 + 4.4 * Math.pow(ge, 1.6), vw, vh);
-      if (gateFront.current) gateFront.current.style.opacity = String(1 - range(f, 0.36, 0.44));
-
-      // 2. Down the street (0.36 to 0.6): keep pushing towards the end of the road
-      const s = range(f, 0.36, 0.6);
-      const streetFocus = { x: lerp(focus.x, STREET_END.x, s), y: lerp(focus.y, STREET_END.y, s) };
-      // The street layer zooms until the real view through the arch fills the screen, so the painted out
-      // areas around the pillars only ever pass by in motion
-      place(gateBack.current, GATE.w, GATE.h, streetFocus, z0 + 2.0 * Math.pow(ge, 1.3) + 0.8 * easeInOut(s), vw, vh);
-      if (gateBack.current) gateBack.current.style.opacity = String(1 - range(f, 0.48, 0.6));
-
-      // 3. Arrive at the house (0.5 to 1): it settles in from slightly closer, then a slow dolly to the door
-      const a = range(f, 0.46, 0.66);
-      const d = range(f, 0.62, 1);
-      const houseZoom = lerp(1.35, 1, easeOut(a)) + 0.1 * easeInOut(d);
-      place(house.current, HOUSE.w, HOUSE.h, { x: lerp(HOUSE.w / 2, DOOR.x, easeInOut(d)), y: lerp(HOUSE.h / 2 + 40, DOOR.y, easeInOut(d)) }, houseZoom, vw, vh);
-      if (house.current) house.current.style.opacity = String(range(f, 0.46, 0.6));
+      const a = range(f, ARRIVE_FROM, ARRIVE_TO);
+      if (house.current) {
+        house.current.style.opacity = a.toFixed(3);
+        if (a > 0) {
+          const d = range(f, ARRIVE_FROM, 1);
+          place(house.current, { x: lerp(HOUSE.w / 2, DOOR.x, easeInOut(d)), y: lerp(HOUSE.h / 2 + 40, DOOR.y, easeInOut(d)) }, lerp(1.18, 1, easeOut(a)) + 0.1 * easeInOut(d), vw, vh);
+        }
+      }
 
       // Readout: distance to the door and where you are
-      const m = String(Math.round((1 - f) * 180));
+      const m = String(Math.round((1 - f) * 320));
       if (meterRef.current && meterRef.current.textContent !== m) meterRef.current.textContent = m;
-      const phase = phases[f < 0.4 ? 0 : f < 0.62 ? 1 : 2];
+      const phase = phases[f < 0.2 ? 0 : f < 0.52 ? 1 : f < 0.86 ? 2 : 3];
       if (phaseRef.current && phaseRef.current.textContent !== phase) phaseRef.current.textContent = phase;
 
       const step = Math.min(total - 1, Math.floor(f * total));
@@ -148,18 +163,24 @@ export function Journey({ steps }: { steps: JourneyStep[] }) {
       raf = requestAnimationFrame(tick);
     };
 
-    // Only run while the section is near the screen
+    // Load the 3D scene a screen or so early; only run while the section is near the screen
     const io = new IntersectionObserver(
       ([e]) => {
         cancelAnimationFrame(raf);
-        if (e.isIntersecting) raf = requestAnimationFrame(tick);
+        if (e.isIntersecting) {
+          load();
+          raf = requestAnimationFrame(tick);
+        }
       },
-      { rootMargin: "300px 0px" },
+      { rootMargin: "120% 0px" },
     );
     io.observe(wrap);
     return () => {
+      disposed = true;
       io.disconnect();
+      ro.disconnect();
       cancelAnimationFrame(raf);
+      scene?.dispose();
     };
   }, [total, phases]);
 
@@ -179,17 +200,14 @@ export function Journey({ steps }: { steps: JourneyStep[] }) {
   return (
     <div ref={wrapRef} className="journey-film relative" style={{ height: `${(total + 1) * 90}svh` }}>
       <div className="sticky top-0 h-[100svh] overflow-hidden">
-        {/* Scene: full bleed on every screen. Layers are absolutely placed at their natural size and moved with transforms only. */}
+        {/* Scene: the 3D drive, and the photo of the home it arrives at */}
         <div aria-hidden className="drive-scene absolute inset-0">
-          <div ref={gateBack} className="drive-layer" style={{ width: GATE.w, height: GATE.h }}>
-            {/* eslint-disable-next-line @next/next/no-img-element -- transformed at natural size; next/image would resize it */}
-            <img src={GATE.back} alt="" width={GATE.w} height={GATE.h} decoding="async" draggable={false} />
-          </div>
+          <canvas ref={canvasRef} className={`drive-canvas absolute inset-0 size-full ${ready ? "is-ready" : ""}`} />
           <div ref={house} className="drive-layer drive-house" style={{ width: HOUSE.w, height: HOUSE.h, opacity: 0 }}>
-            {/* eslint-disable-next-line @next/next/no-img-element -- transformed at natural size */}
-            <img src={HOUSE.src} alt="" width={HOUSE.w} height={HOUSE.h} decoding="async" draggable={false} className="drive-house-dim" />
+            {/* eslint-disable-next-line @next/next/no-img-element -- transformed at natural size; next/image would resize it */}
+            <img src={HOUSE.src} alt="" width={HOUSE.w} height={HOUSE.h} loading="lazy" decoding="async" draggable={false} className="drive-house-dim" />
             {/* eslint-disable-next-line @next/next/no-img-element -- the same photo, lit, fades in over the dimmed one */}
-            <img src={HOUSE.src} alt="" width={HOUSE.w} height={HOUSE.h} decoding="async" draggable={false} className="drive-house-lit" />
+            <img src={HOUSE.src} alt="" width={HOUSE.w} height={HOUSE.h} loading="lazy" decoding="async" draggable={false} className="drive-house-lit" />
             {LAMPS.map(([x, y, size], i) => (
               <span
                 key={i}
@@ -198,14 +216,7 @@ export function Journey({ steps }: { steps: JourneyStep[] }) {
               />
             ))}
           </div>
-          <div ref={gateFront} className="drive-layer" style={{ width: GATE.w, height: GATE.h }}>
-            {/* eslint-disable-next-line @next/next/no-img-element -- transformed at natural size */}
-            <img src={GATE.front} alt="" width={GATE.w} height={GATE.h} decoding="async" draggable={false} />
-          </div>
         </div>
-
-        {/* Speed: faint light streaks at the edges while the camera is moving fastest */}
-        <div aria-hidden className="drive-speed pointer-events-none absolute inset-0" />
 
         {/* Legibility. Phones: the copy sits low, so the bottom darkens. Desktop: the left darkens. */}
         <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-[rgba(9,14,11,0.75)] to-transparent" />

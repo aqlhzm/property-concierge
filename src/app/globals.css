@@ -736,7 +736,18 @@ body {
   transform-origin: left center;
   transform: scaleX(clamp(0, calc(var(--f, 0) * 7 - var(--i, 0)), 1));
 }
-/* ── Drive in: gate → street → front door ── */
+/* ── Drive in (3D): gate → roundabout → right turn → front door ── */
+.drive-scene {
+  background: linear-gradient(180deg, #2c3358 0%, #8a5f7a 55%, #e0946a 75%, #1c1f1e 76%);
+}
+.drive-canvas {
+  display: block;
+  opacity: 0;
+  transition: opacity 700ms var(--ease);
+}
+.drive-canvas.is-ready {
+  opacity: 1;
+}
 .drive-layer {
   position: absolute;
   top: 0;
@@ -762,27 +773,8 @@ body {
   filter: brightness(0.42) saturate(0.7) hue-rotate(-8deg);
 }
 .drive-house-lit {
-  opacity: clamp(0, calc((var(--f, 0) - 0.68) * 6), 1);
+  opacity: clamp(0, calc((var(--f, 0) - 0.9) * 12), 1);
 }
-/* Speed lines: thin rays from the centre, only at the edges, strongest mid drive */
-.drive-speed {
-  background: repeating-conic-gradient(from 0deg at 50% 38%, rgba(255, 236, 210, 0.16) 0deg 0.35deg, transparent 0.35deg 4.2deg);
-  -webkit-mask-image: radial-gradient(ellipse 60% 55% at 50% 38%, transparent 35%, #000 100%);
-  mask-image: radial-gradient(ellipse 60% 55% at 50% 38%, transparent 35%, #000 100%);
-  opacity: calc(clamp(0, calc((var(--f, 0) - 0.06) * 6), 1) * clamp(0, calc((0.56 - var(--f, 0)) * 6), 1) * 0.9);
-  transform: scale(calc(1 + var(--f, 0) * 0.6));
-  transform-origin: 50% 38%;
-  mix-blend-mode: screen;
-}
-@media (min-width: 768px) {
-  .drive-speed {
-    background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(255, 236, 210, 0.14) 0deg 0.25deg, transparent 0.25deg 3deg);
-    -webkit-mask-image: radial-gradient(ellipse 55% 55% at 50% 50%, transparent 40%, #000 100%);
-    mask-image: radial-gradient(ellipse 55% 55% at 50% 50%, transparent 40%, #000 100%);
-    transform-origin: 50% 50%;
-  }
-}
-
 /* Each light switches on a beat after the last, with a warm bloom */
 .drive-lamp {
   position: absolute;
@@ -791,7 +783,7 @@ body {
   border-radius: 50%;
   background: radial-gradient(circle, rgba(255, 214, 150, 0.85) 0%, rgba(255, 190, 110, 0.35) 30%, rgba(255, 170, 90, 0) 68%);
   mix-blend-mode: screen;
-  opacity: clamp(0, calc((var(--f, 0) - 0.6 - var(--i, 0) * 0.008) * 18), 1);
+  opacity: clamp(0, calc((var(--f, 0) - 0.9 - var(--i, 0) * 0.006) * 24), 1);
   pointer-events: none;
 }
 /* Build readout: the dot shifts from emerald to warm gold as the home finishes */
