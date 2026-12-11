@@ -21,6 +21,8 @@ export type Project = {
   location: string;
   state: string;
   tagline: string;
+  /** One lifestyle-led line for the homepage gallery card (optional: the card falls back to the tagline) */
+  lifestyle?: string;
   description: string;
   highlights: string[];
   facilities: string[];
@@ -70,6 +72,30 @@ export type Project = {
   spotlight?: { label: string; reasons: string[] };
   theme: ProjectTheme;
 };
+
+/** The fields a homepage gallery card shows (kept small: it is sent to the browser). */
+export const GALLERY_FIELDS = [
+  "slug",
+  "name",
+  "productName",
+  "township",
+  "location",
+  "tagline",
+  "lifestyle",
+  "heroImage",
+  "cardImage",
+  "lotSize",
+  "builtUpMin",
+  "builtUpMax",
+  "bedrooms",
+  "bathrooms",
+  "priceMin",
+  "priceMax",
+  "priceRangeLabel",
+  "showPrice",
+  "theme",
+] as const;
+export type GalleryProject = Pick<Project, (typeof GALLERY_FIELDS)[number]>;
 
 export type UnitType = {
   id: string;

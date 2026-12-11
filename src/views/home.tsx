@@ -7,10 +7,10 @@ import { HERO_SLIDES, IMAGES } from "@/data/projects";
 import { ConsultantPhoto } from "@/components/consultant-photo";
 import { Journey } from "@/components/journey";
 import { HeroSlideshow } from "@/components/hero-slideshow";
-import { ProjectGrid } from "@/components/project-card";
+import { ProjectGallery } from "@/components/project-gallery";
 import { SearchBar } from "@/components/search-bar";
 import { WhatsAppFloat, WhatsAppLink } from "@/components/whatsapp";
-import { getProjects, siteText } from "@/lib/data";
+import { getGalleryProjects, siteText } from "@/lib/data";
 
 export function HomeView({ lang }: { lang: Lang }) {
   const t = dict(lang).home;
@@ -44,14 +44,15 @@ export function HomeView({ lang }: { lang: Lang }) {
               {t.devTitle}
             </h2>
           </div>
-          <Link href={lp(lang, "/projects")} className="hidden min-h-11 items-center gap-1.5 text-[15px] text-emerald-text hover:underline sm:inline-flex">
+          <Link href={lp(lang, "/projects")} className="inline-flex min-h-11 shrink-0 items-center gap-1.5 text-[14px] text-emerald-text hover:underline sm:text-[15px]">
             {t.viewAll} <ArrowRight aria-hidden size={16} />
           </Link>
         </div>
-        <div className="mt-6 sm:mt-8">
-          <ProjectGrid projects={getProjects(lang)} lang={lang} />
-        </div>
       </section>
+      {/* Full width so neighbouring cards can peek in from both edges; View All lists every development */}
+      <div className="mt-4 sm:mt-6">
+        <ProjectGallery projects={getGalleryProjects(lang)} lang={lang} />
+      </div>
 
       {/* Tools. Phone: one inset grouped list (icon, title, one line, chevron), as in iOS Settings.
           Larger screens: two cards side by side. */}

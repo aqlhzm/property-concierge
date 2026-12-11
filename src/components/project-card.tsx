@@ -15,7 +15,7 @@ export function ImageBadge({ label, lang = "en" }: { label: ImageLabel; lang?: L
   );
 }
 
-export function PriceLine({ project, className = "", lang = "en" }: { project: Project; className?: string; lang?: Lang }) {
+export function PriceLine({ project, className = "", lang = "en" }: { project: Pick<Project, "showPrice" | "priceMin" | "priceMax">; className?: string; lang?: Lang }) {
   const t = dict(lang).card;
   if (!project.showPrice) {
     return <span className={className}>{t.toReconfirm}</span>;
@@ -31,10 +31,10 @@ export function PriceLine({ project, className = "", lang = "en" }: { project: P
 export const heroTransitionName = (slug: string) => `hero-${slug}`;
 
 /** Image shown on listing cards (falls back to the hero). */
-export const cardImage = (p: Project) => p.cardImage ?? p.heroImage;
+export const cardImage = (p: Pick<Project, "cardImage" | "heroImage">) => p.cardImage ?? p.heroImage;
 
 /** Only morph card to hero when they are the same picture; a different picture just navigates. */
-const cardMorphName = (p: Project) => (cardImage(p).url === p.heroImage.url ? heroTransitionName(p.slug) : undefined);
+export const cardMorphName = (p: Pick<Project, "slug" | "cardImage" | "heroImage">) => (cardImage(p).url === p.heroImage.url ? heroTransitionName(p.slug) : undefined);
 
 export function ProjectCard({ project, priority = false, lang = "en" }: { project: Project; priority?: boolean; lang?: Lang }) {
   const t = dict(lang).card;

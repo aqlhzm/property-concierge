@@ -1,6 +1,6 @@
 import { faqs, nearbyPlaces, site } from "@/data/content";
 import { projects } from "@/data/projects";
-import type { NearbyPlace, Project, UnitType } from "@/data/types";
+import { GALLERY_FIELDS, type GalleryProject, type NearbyPlace, type Project, type UnitType } from "@/data/types";
 import { units } from "@/data/units";
 import type { Lang } from "@/i18n/config";
 import { captionMs, faqsMs, NEARBY_NAMES_MS, PROJECTS_MS, SITE_MS, SPEC_ITEMS_MS, SPEC_VALUES_MS, unitMs } from "@/i18n/data-ms";
@@ -33,6 +33,11 @@ export function localizeUnit(u: UnitType, lang: Lang): UnitType {
 
 export function getProjects(lang: Lang = "en") {
   return allProjects.map((p) => localizeProject(p, lang));
+}
+
+/** Homepage gallery: every development in featured order, trimmed to what a card shows. */
+export function getGalleryProjects(lang: Lang = "en"): GalleryProject[] {
+  return getProjects(lang).map((p) => Object.fromEntries(GALLERY_FIELDS.filter((k) => p[k] !== undefined).map((k) => [k, p[k]])) as GalleryProject);
 }
 
 export function getAllUnits(lang: Lang = "en") {

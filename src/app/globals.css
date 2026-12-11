@@ -464,6 +464,155 @@ body {
   }
 }
 
+/* Featured project gallery (homepage). Native scroll-snap moves the row; project-gallery.tsx writes each
+   card's transform per scroll frame. Card width sets how much of each neighbour peeks in. */
+.pg {
+  --pg-w: 74vw;
+  --pg-gap: 10px;
+}
+@media (min-width: 640px) {
+  .pg {
+    --pg-w: 420px;
+    --pg-gap: 16px;
+  }
+}
+@media (min-width: 768px) {
+  .pg {
+    --pg-w: 460px;
+    --pg-gap: 8px;
+  }
+}
+@media (min-width: 1024px) {
+  .pg {
+    --pg-w: 520px;
+  }
+}
+.pg-track {
+  position: relative;
+  display: flex;
+  gap: var(--pg-gap);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  padding: 10px calc((100% - var(--pg-w)) / 2) 22px;
+  scroll-padding-inline: calc((100% - var(--pg-w)) / 2);
+}
+@media (min-width: 768px) {
+  .pg-track {
+    max-width: 1440px;
+    margin-inline: auto;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+  }
+}
+.pg-track.is-dragging {
+  scroll-snap-type: none;
+  cursor: grabbing;
+  user-select: none;
+}
+.pg-slide {
+  position: relative;
+  flex: 0 0 var(--pg-w);
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+  transform-origin: 50% 50%;
+  backface-visibility: hidden;
+}
+.pg-card {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 5.4;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 26px;
+  background: var(--surface);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 28px 60px -30px rgba(0, 0, 0, 0.85);
+  -webkit-user-drag: none;
+  transition:
+    border-color 240ms var(--ease),
+    box-shadow 420ms var(--ease);
+}
+@media (min-width: 768px) {
+  .pg-card {
+    aspect-ratio: 4 / 4.9;
+  }
+}
+.pg-card:hover {
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 28px 60px -28px rgba(52, 196, 140, 0.3);
+}
+/* Dims cards away from the centre (opacity only, written per frame) */
+.pg-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: #060b08;
+  opacity: 0;
+  pointer-events: none;
+}
+/* Frosted glass panel: translucent dark green tint over the photo, fine rim, soft inner highlight */
+.pg-glass {
+  position: absolute;
+  inset: auto 8px 8px;
+  z-index: 1;
+  padding: 14px 16px 14px;
+  border-radius: 20px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 42%),
+    linear-gradient(180deg, rgba(18, 36, 27, 0.4), rgba(8, 16, 12, 0.62));
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 0 0 1px rgba(95, 220, 166, 0.03);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+@media (min-width: 640px) {
+  .pg-glass {
+    inset: auto 10px 10px;
+    padding: 16px 20px 16px;
+    border-radius: 20px;
+  }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .pg-glass {
+    background: rgba(12, 20, 16, 0.9);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .pg-glass {
+    background: rgba(12, 20, 16, 0.94);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+.pg-nav {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  color: var(--text);
+  border: 1px solid var(--line-strong);
+  background: rgba(255, 255, 255, 0.03);
+  transition:
+    background-color 200ms var(--ease),
+    opacity 200ms var(--ease);
+}
+.pg-nav:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.08);
+}
+.pg-nav:disabled {
+  opacity: 0.35;
+}
+
 /* Horizontal chip rows that scroll instead of wrapping on phones */
 .scroll-row {
   scrollbar-width: none;

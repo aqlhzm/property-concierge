@@ -78,8 +78,15 @@ const en = {
     lead: "A space to unwind. A neighbourhood to belong to. A place to grow into the life you envision. Whatever home looks like to you, Aqil helps you find it.",
     heroNote: "Artist's impression",
     devEyebrow: "Now advising",
-    devTitle: "Selected developments",
+    devTitle: "Featured projects",
     viewAll: "View all",
+    gallery: {
+      label: "Featured projects",
+      slide: (i: number, n: number) => `${i} of ${n}`,
+      prev: "Previous project",
+      next: "Next project",
+      goTo: (name: string) => `Show ${name}`,
+    },
     tools: "Buyer tools",
     planner: {
       title: "Financial planner",
@@ -558,6 +565,13 @@ const ms: Dict = {
     devEyebrow: "Sedang ditawarkan",
     devTitle: "Projek pilihan",
     viewAll: "Lihat semua",
+    gallery: {
+      label: "Projek pilihan",
+      slide: (i: number, n: number) => `${i} daripada ${n}`,
+      prev: "Projek sebelum",
+      next: "Projek seterusnya",
+      goTo: (name: string) => `Tunjuk ${name}`,
+    },
     tools: "Alat bantu pembeli",
     planner: {
       title: "Perancang kewangan",

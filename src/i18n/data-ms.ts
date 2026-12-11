@@ -11,6 +11,7 @@ type ProjectText = Partial<
     | "productLabel"
     | "propertyType"
     | "tagline"
+    | "lifestyle"
     | "description"
     | "highlights"
     | "facilities"
@@ -51,6 +52,7 @@ export const PROJECTS_MS: Record<string, ProjectText> = {
     productLabel: "Rumah Teres Dua Tingkat · 18' x 65'",
     propertyType: "Rumah Teres Dua Tingkat",
     tagline: "Pulang ke rumah yang dikelilingi landskap menghijau.",
+    lifestyle: "Kediaman kontemporari dengan ruang keluarga yang luas, dalam perbandaran premium yang sudah mantap.",
     description: `Dengan fasad yang elegan dan menarik perhatian, rumah teres di Wellington Garden direka luas dan tersusun untuk mereka yang menghargai perkara penting dalam hidup. ${EG_DISTRICT}`,
     highlights: [
       "4 bilik tidur · 3 bilik air",
@@ -77,6 +79,7 @@ export const PROJECTS_MS: Record<string, ProjectText> = {
     productLabel: "Garden Home Dua Tingkat · 24' x 55'",
     propertyType: "Garden Home Dua Tingkat",
     tagline: "Nikmati hidup yang tenang dalam persekitaran yang selamat dan menghijau.",
+    lifestyle: "Lebih ruang untuk keluarga berkembang, dalam konsep kediaman berinspirasikan taman.",
     description: `Wellington Garden memperkenalkan generasi baharu Garden Home yang cantik dan tersusun. Dengan empat bilik tidur, rumah ini menawarkan ruang yang cukup untuk keperluan keluarga anda. ${EG_DISTRICT}`,
     highlights: [
       "4 bilik tidur · 3 bilik air",
@@ -103,6 +106,7 @@ export const PROJECTS_MS: Record<string, ProjectText> = {
     productLabel: "Linked Garden Home · 32' x 65'",
     propertyType: "Linked Garden Home Dua Tingkat (konsep Semi-D)",
     tagline: "Sebuah rumah di dalam taman. Kediaman Modern Victorian yang mendamaikan.",
+    lifestyle: "Ruang kediaman yang lebih luas dalam konsep linked garden home yang tersendiri.",
     description:
       "Pulang ke Norton Garden, dikelilingi taman yang menghijau. Kediaman bergaya Modern Victorian ini dilengkapi clubhouse eksklusif untuk penduduk sahaja. Linked Garden Home menawarkan pengalaman hidup ala Semi-D yang diilhamkan estetika Victoria, diringkaskan mengikut citarasa moden, dengan ruang yang luas dan praktikal untuk keluarga. Taman lorong belakang selebar 20 kaki melanjutkan lagi suasana hidup bertaman.",
     highlights: [
@@ -133,6 +137,7 @@ export const PROJECTS_MS: Record<string, ProjectText> = {
     productLabel: "Rumah Teres Dua Tingkat · 20' x 65' hingga 22' x 68'",
     propertyType: "Rumah Teres Dua Tingkat",
     tagline: "Nostalgia dalam rekaan moden. Hidup yang kembali tenang.",
+    lifestyle: "Hidup dengan rentak sendiri di tepi taman tasik 7 ekar dengan 26 kemudahan, jauh dari kesesakan bandar.",
     description:
       "Airria Plus ialah projek kediaman seluas 59 ekar di Kundang, dirancang mengelilingi taman tasik pusat seluas 7 ekar. Rumah teres dua tingkatnya menggabungkan fasad moden yang kemas dengan rentak hidup yang lebih tenang: berjalan petang di tepi tasik, anak-anak bermain di luar, keluarga sentiasa dekat. Setiap jenis rumah mempunyai empat bilik tidur dan tiga bilik air, termasuk bilik tidur di tingkat bawah dan ruang belajar di tingkat atas, dan penduduk berkongsi clubhouse di tepi tasik.",
     highlights: [
