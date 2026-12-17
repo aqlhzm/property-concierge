@@ -211,6 +211,7 @@ export const PROJECTS_MS: Record<string, ProjectText> = {
 /** Image captions (place and product names stay as they are) */
 export const CAPTIONS_MS: Record<string, string> = {
   "Terrace Homes, Types T2 & T5": "Terrace Homes, Jenis T2 & T5",
+  "Terrace home at dusk": "Rumah teres waktu senja",
   "Garden Home 24' x 55' (semi detached)": "Garden Home 24' x 55' (Semi-D)",
   "Double storey terrace homes": "Rumah teres dua tingkat",
   "Clubhouse and infinity pool by the central lake": "Clubhouse dan infinity pool di tepi tasik pusat",
