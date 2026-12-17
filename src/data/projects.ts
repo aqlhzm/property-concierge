@@ -411,7 +411,7 @@ export const projects: Project[] = [
     ],
     // Owner: the listing card shows the clubhouse; the project page opens on the homes themselves.
     heroImage: { url: IMAGES.airriaFacade, caption: "Double storey terrace homes", label: "Artist's impression" },
-    cardImage: { url: IMAGES.airriaClubhouse, caption: "Clubhouse and infinity pool by the central lake", label: "Artist's impression" },
+    cardImage: { url: "/projects/airria-plus/clubhouse-cover.webp", caption: "Clubhouse and pool at dusk", label: "Illustration" },
     gallery: [
       { url: IMAGES.airriaFacade, caption: "Double storey terrace homes", label: "Artist's impression", set: "exterior" },
       { url: IMAGES.airriaAerial, caption: "Aerial view of the 59 acre development", label: "Artist's impression", set: "exterior" },
