@@ -243,7 +243,7 @@ export const projects: Project[] = [
       "Expected completion November 2026",
     ],
     facilities: WELLINGTON_FACILITIES,
-    heroImage: { url: IMAGES.wellingtonTerrace, caption: "Terrace Homes, Types T2 & T5", label: "Artist's impression" },
+    heroImage: { url: "/projects/wellington-garden/terrace-cover.webp", caption: "Terrace home at dusk", label: "Illustration" },
     gallery: [
       { url: IMAGES.wellingtonTerrace, caption: "Terrace Homes, Types T2 & T5", label: "Artist's impression", set: "exterior" },
       ILLUSTRATION.terraceFacade,
