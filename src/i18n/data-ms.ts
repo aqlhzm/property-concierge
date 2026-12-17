@@ -102,37 +102,6 @@ export const PROJECTS_MS: Record<string, ProjectText> = {
     whatsappProjectLine: "Wellington Garden Garden Homes (24' x 55') di Eco Grandeur, Bandar Puncak Alam",
     dataSource: "Brosur EG Wellington Garden Home",
   },
-  "norton-garden": {
-    productLabel: "Linked Garden Home · 32' x 65'",
-    propertyType: "Linked Garden Home Dua Tingkat (konsep Semi-D)",
-    tagline: "Sebuah rumah di dalam taman. Kediaman Modern Victorian yang mendamaikan.",
-    lifestyle: "Ruang kediaman yang lebih luas dalam konsep linked garden home yang tersendiri.",
-    description:
-      "Pulang ke Norton Garden, dikelilingi taman yang menghijau. Kediaman bergaya Modern Victorian ini dilengkapi clubhouse eksklusif untuk penduduk sahaja. Linked Garden Home menawarkan pengalaman hidup ala Semi-D yang diilhamkan estetika Victoria, diringkaskan mengikut citarasa moden, dengan ruang yang luas dan praktikal untuk keluarga. Taman lorong belakang selebar 20 kaki melanjutkan lagi suasana hidup bertaman.",
-    highlights: [
-      "4 bilik tidur · 3 bilik air",
-      "Keluasan binaan 2,090 hingga 2,258 sq ft",
-      "Clubhouse eksklusif untuk penduduk",
-      "Taman lorong belakang 20 kaki",
-    ],
-    facilities: ["Clubhouse eksklusif untuk penduduk", "Taman lorong belakang 20 kaki"],
-    priceRangeLabel: "Julat harga permit",
-    priceNote:
-      "Tempoh sah permit iklan dalam brosur (11/08/2022 hingga 10/08/2025) telah tamat dan jangkaan siapnya ialah Julai 2025. Harga, status unit dan status permit semasa perlu disahkan semula dengan pemaju sebelum dipaparkan.",
-    priceSource: "Brosur pemaju (Permit Iklan & Jualan 14505-6/08-2025/0109(A)-(S))",
-    bumiputraDiscount: "Diskaun 7% untuk Bumiputera (mengikut brosur)",
-    salesStatus: "Status unit & harga akan disahkan semula",
-    expectedCompletion: "Julai 2025 (mengikut brosur, sahkan status terkini)",
-    landTenure: "Pajakan, 99 tahun (tamat 18/11/2119)",
-    restrictionOfInterest: RESTRICTION,
-    developerLicense: "14505/09-2028/1134(A) · sah 21/09/2023 hingga 20/09/2028",
-    advertisingPermitValidity: "11/08/2022 hingga 10/08/2025 (telah tamat)",
-    locationAccessNote: EG_ACCESS,
-    salesGallery: { hours: EG_HOURS },
-    disclaimer: DISCLAIMER_BASE,
-    whatsappProjectLine: "Norton Garden Linked Garden Homes (32' x 65') di Eco Grandeur, Bandar Puncak Alam",
-    dataSource: "Brosur EG Norton Garden Homes",
-  },
   "airria-plus": {
     productLabel: "Rumah Teres Dua Tingkat · 20' x 65' hingga 22' x 68'",
     propertyType: "Rumah Teres Dua Tingkat",
@@ -195,13 +164,54 @@ export const PROJECTS_MS: Record<string, ProjectText> = {
       ],
     },
   },
+  "kindle-estate": {
+    productLabel: "Rumah Bandar 2 Tingkat · 24' x 76' hingga 44' x 90'",
+    propertyType: "Rumah Bandar 2 Tingkat (parkhome pelbagai guna)",
+    tagline: "Di sini kehidupan berkembang.",
+    lifestyle: "Kejiranan townhouse berpagar dengan taman linear, courtyard dan dek bumbung, dari RM435,680.",
+    description:
+      "Kindle Estate ialah kejiranan berpagar dan berpengawal sepenuhnya dengan 396 parkhome pelbagai guna di Rawang, oleh Y&G Corporation. Setiap blok townhouse dua tingkat menempatkan satu unit bawah dan satu unit atas, masing-masing dengan pintu masuk persendirian. Unit bawah dibuka ke teres atau taman persendirian, unit atas pula dilengkapi dek bumbung, dan setiap deretan rumah bersambung dengan taman linear serta laluan taman bebas kenderaan. Rumah hanya menghadap utara atau selatan, dengan courtyard untuk cahaya semula jadi dan pengudaraan silang, serta penebat rockwool pada bumbung supaya tingkat atas lebih sejuk.",
+    highlights: [
+      "2 hingga 3 bilik tidur · 2 bilik air",
+      "Keluasan binaan 886 hingga 1,260 sq ft, berserta teres, taman atau dek bumbung",
+      "Pajakan 99 tahun (tamat 24/11/2093)",
+      "Jangkaan siap Mac 2030",
+    ],
+    facilities: [
+      "Berpagar & berpengawal, 24/7",
+      "Taman linear",
+      "Laluan taman untuk berjalan & berbasikal",
+      "Taman terowong (laluan bawah tanah)",
+      "Taman courtyard",
+      "Laluan taman The Patchwork",
+      "Lorong belakang persendirian",
+      "Dek bumbung (unit atas)",
+    ],
+    priceRangeLabel: "Julat harga permit",
+    priceNote:
+      "Harga jualan minimum dan maksimum seperti yang dinyatakan dalam butiran permit iklan dan jualan di laman web pemaju (Jenis C dari RM435,680, Jenis B1 dari RM525,280, Jenis A1 hingga A6 sehingga RM631,680). Diskaun Bumiputera dan pakej semasa tidak dinyatakan; sahkan harga unit dengan perunding.",
+    priceSource: "kindle-estate.com.my, butiran permit (Permit Iklan & Jualan 30752-1/02-2029/0157(N)-(S))",
+    bumiputraDiscount: "Tidak dinyatakan di laman web pemaju, sahkan dengan perunding",
+    salesStatus: "Sedang dijual, status unit perlu disahkan dengan perunding",
+    expectedCompletion: "Mac 2030 (48 bulan)",
+    landTenure: "Pajakan, 99 tahun (tamat 24/11/2093)",
+    restrictionOfInterest: "Tanah tidak boleh dipindah milik, dipajak atau dicagarkan kecuali dengan persetujuan Pihak Berkuasa Negeri",
+    developerLicense: "30752/04-2029/0094(A) · sah 29/04/2024 hingga 28/04/2029",
+    advertisingPermitValidity: "27/02/2026 hingga 26/02/2029",
+    locationAccessNote:
+      "Mudah dihubungi melalui Lebuhraya Utara-Selatan, Lebuhraya LATAR dan Guthrie Corridor Expressway, kira-kira 6 km dari AEON Rawang dan Anggun City.",
+    salesGallery: { hours: "Waktu operasi tidak dinyatakan di laman web pemaju. Atur lawatan show unit dengan Aqil." },
+    disclaimer:
+      "Gambar di halaman ini dirakam oleh Aqil di galeri jualan dan show unit Kindle Estate; perabot, hiasan dan landskap show unit adalah untuk paparan sahaja dan tidak termasuk dalam jualan. Pelan lantai adalah milik pemaju, dipautkan dari kindle-estate.com.my. Maklumat boleh berubah dan bukan representasi pemaju; sila rujuk perjanjian jual beli. Iklan ini telah diluluskan oleh Jabatan Perumahan Negara; maklumat pemajuan boleh disemak di portal teduh.kpkt.gov.my.",
+    whatsappProjectLine: "parkhome townhouse Kindle Estate di Rawang",
+    dataSource: "kindle-estate.com.my (kediaman, pelan lantai dan butiran permit, disemak 17/12/2026)",
+  },
 };
 
 /** Image captions (place and product names stay as they are) */
 export const CAPTIONS_MS: Record<string, string> = {
   "Terrace Homes, Types T2 & T5": "Terrace Homes, Jenis T2 & T5",
   "Garden Home 24' x 55' (semi detached)": "Garden Home 24' x 55' (Semi-D)",
-  "Linked Garden Homes, Types G1 & G2": "Linked Garden Homes, Jenis G1 & G2",
   "Double storey terrace homes": "Rumah teres dua tingkat",
   "Clubhouse and infinity pool by the central lake": "Clubhouse dan infinity pool di tepi tasik pusat",
   "Central lake park and amphitheatre deck": "Taman tasik pusat dan dek amfiteater",
@@ -217,6 +227,21 @@ export const CAPTIONS_MS: Record<string, string> = {
   "Living room styling idea": "Idea hiasan ruang tamu",
   "Dining and dry kitchen styling idea": "Idea hiasan ruang makan dan dapur kering",
   "Ground floor bedroom styling idea": "Idea hiasan bilik tidur tingkat bawah",
+  "Show unit townhouse row": "Deretan townhouse show unit",
+  "Show unit, Type C lower unit": "Show unit, unit bawah Jenis C",
+  "Private entrance and car porch": "Pintu masuk persendirian dan porch kereta",
+  "Show units and rooftop glasshouse": "Show unit dan rumah kaca di bumbung",
+  "Kindle Estate entrance wall": "Dinding pintu masuk Kindle Estate",
+  "Living and dining under the skylight": "Ruang tamu dan makan di bawah skylight",
+  "Kitchen island and dining": "Kitchen island dan ruang makan",
+  "Living room, styled": "Ruang tamu, digayakan",
+  "Flexible work and study area": "Ruang kerja dan belajar fleksibel",
+  "Rooftop terrace": "Teres bumbung",
+  "Kindle Estate Sales Gallery": "Galeri Jualan Kindle Estate",
+  "Sales gallery glasshouse": "Galeri jualan berdinding kaca",
+  "Water garden at the sales gallery": "Taman air di galeri jualan",
+  "Garden walkway": "Laluan taman",
+  "Park pavilion and lawn": "Pavilion taman dan laman rumput",
 };
 
 /** Virtual tour names */
@@ -263,6 +288,15 @@ export const SPEC_ITEMS_MS: Record<string, string> = {
   "Distribution board": "Papan agihan",
   Fencing: "Pagar",
   Turfing: "Rumput",
+  Certification: "Pensijilan",
+  "Roof insulation": "Penebat bumbung",
+  Orientation: "Orientasi",
+  Ventilation: "Pengudaraan",
+  Paint: "Cat",
+  Concrete: "Konkrit",
+  Security: "Keselamatan",
+  Entrances: "Pintu masuk",
+  Rooftop: "Bumbung",
 };
 
 export const SPEC_VALUES_MS: Record<string, string> = {
@@ -299,6 +333,15 @@ export const SPEC_VALUES_MS: Record<string, string> = {
   "Plaster and paint": "Plaster dan cat",
   "16 (intermediate) · 17 (corner & end)": "16 (lot tengah) · 17 (lot sudut & hujung)",
   "1500mm high fence": "Pagar setinggi 1500mm",
+  "GreenRE Bronze (provisional)": "GreenRE Bronze (sementara)",
+  "Rockwool on roof surfaces (developer states approx. 25% less heat to the first floor)": "Rockwool pada permukaan bumbung (pemaju menyatakan kira-kira 25% kurang haba ke tingkat atas)",
+  "North and south facing units only": "Unit menghadap utara dan selatan sahaja",
+  "Courtyard design for daylight and cross ventilation": "Reka bentuk courtyard untuk cahaya semula jadi dan pengudaraan silang",
+  "Low VOC paint": "Cat rendah VOC",
+  "Green concrete": "Konkrit hijau",
+  "Fully gated and guarded, 24/7 surveillance": "Berpagar dan berpengawal sepenuhnya, pemantauan 24/7",
+  "Separate private entrance for each unit": "Pintu masuk persendirian bagi setiap unit",
+  "Multi-purpose rooftop deck (upper units)": "Dek bumbung pelbagai guna (unit atas)",
 };
 
 export function captionMs(img: GalleryImage): GalleryImage {
@@ -327,15 +370,41 @@ const KEY_SPACES_MS: Record<string, string> = {
   "Corner / end lot": "Lot sudut / hujung",
   "Double volume void": "Ruang double volume",
   "Side patio": "Patio sisi",
+  Courtyard: "Courtyard",
+  Terrace: "Teres",
+  "Direct access to linear park": "Akses terus ke taman linear",
+  "Two car porch spaces": "Dua petak porch kereta",
+  Airwell: "Ruang udara (airwell)",
+  "Rooftop terrace": "Teres bumbung",
+  Laundry: "Ruang dobi",
+  "Flexible work / study area": "Ruang kerja / belajar fleksibel",
+  "Private garden": "Taman persendirian",
+  "Direct access to tunnel park and linear park": "Akses terus ke taman terowong dan taman linear",
+  Balcony: "Balkoni",
+  "Located above the tunnel park": "Terletak di atas taman terowong",
+  "Ground floor bedroom": "Bilik tidur di tingkat bawah",
 };
 
 const WT_MS = "Dilukis semula daripada brosur EcoWorld Wellington Garden supaya lebih jelas.";
 const WG_MS = "Bukan mengikut skala. Dilukis semula daripada brosur EcoWorld Wellington Garden supaya lebih jelas; rujuk kit jualan pemaju untuk susun atur muktamad.";
-const NG_MS = "Bukan mengikut skala. Dilukis semula daripada brosur EcoWorld Norton Garden supaya lebih jelas; rujuk kit jualan pemaju untuk susun atur muktamad.";
 const AP_MS = "Bukan mengikut skala. Diambil daripada brosur Airria Plus; rujuk kit jualan pemaju dan SPA untuk susun atur muktamad.";
 const AP_AVAIL = "Status unit perlu disahkan dengan perunding.";
+const KE_MS = "Bukan mengikut skala. Pelan lantai pemaju, dipautkan dari kindle-estate.com.my; rujuk SPA untuk susun atur muktamad.";
+const KE_AVAIL_MS = "Julat harga permit bagi kumpulan jenis ini. Harga unit dan status unit perlu disahkan dengan perunding.";
+const KE_STOREYS_MS: Record<string, string> = {
+  "Lower unit (ground floor)": "Unit bawah (tingkat bawah)",
+  "Upper unit (first floor + rooftop)": "Unit atas (tingkat atas + bumbung)",
+  "Upper unit (first floor)": "Unit atas (tingkat atas)",
+};
+const keText = (ids: string[]) =>
+  Object.fromEntries(ids.map((id) => [id, { floorPlanNote: KE_MS, availabilityNote: KE_AVAIL_MS }]));
 
 const UNIT_TEXT_MS: Record<string, { floorPlanNote: string; availabilityNote?: string }> = {
+  ...keText(["ke-a1", "ke-b1", "ke-a2", "ke-a3", "ke-b2", "ke-b3", "ke-a4", "ke-b4", "ke-a5", "ke-a6", "ke-b6", "ke-c", "ke-d", "ke-e"]),
+  "ke-b5": {
+    floorPlanNote: KE_MS,
+    availabilityNote: "Jenis B5 tidak disenaraikan secara berasingan dalam butiran harga permit. Harga dan status unit perlu disahkan dengan perunding.",
+  },
   "wt-t2": { floorPlanNote: `Bukan mengikut skala. Brosur menunjukkan pelan ini untuk Jenis T2 & T5. ${WT_MS}` },
   "wt-t3": { floorPlanNote: `Bukan mengikut skala. Brosur menunjukkan pelan ini untuk Jenis T3 & T5. ${WT_MS}` },
   "wt-t5": {
@@ -346,11 +415,6 @@ const UNIT_TEXT_MS: Record<string, { floorPlanNote: string; availabilityNote?: s
   "wg-g2": { floorPlanNote: WG_MS },
   "wg-g3": { floorPlanNote: WG_MS },
   "wg-g4": { floorPlanNote: WG_MS },
-  "ng-g1": { floorPlanNote: NG_MS },
-  "ng-g2": { floorPlanNote: NG_MS },
-  "ng-g3": { floorPlanNote: NG_MS },
-  "ng-g4": { floorPlanNote: NG_MS },
-  "ng-g5": { floorPlanNote: NG_MS },
   "ap-a1": {
     floorPlanNote: `${AP_MS} Brosur menunjukkan Jenis A1; sahkan susun atur A2 hingga A6 dengan perunding.`,
     availabilityNote: `Harga bersih bagi 91 lot Jenis A dalam senarai harga Fasa 3 (7 Sep 2026). ${AP_AVAIL}`,
@@ -383,6 +447,8 @@ function positionMs(s: string) {
     .replace(/^End lot/, "Lot hujung")
     .replace(/^Corner/, "Lot sudut")
     .replace(/^Intermediate/, "Lot tengah")
+    .replace(", main parcel (built up)", ", petak utama (keluasan binaan)")
+    .replace("Accessory parcel (outdoor space)", "Petak aksesori (ruang luar)")
     .replace(", from ", ", dari ")
     .replace(/ to /g, " hingga ");
 }
@@ -401,7 +467,7 @@ export function unitMs(u: UnitType): UnitType {
   return {
     ...u,
     name: unitNameMs(u.name),
-    storeys: u.storeys === "Double storey" ? "Dua tingkat" : u.storeys,
+    storeys: u.storeys === "Double storey" ? "Dua tingkat" : (KE_STOREYS_MS[u.storeys] ?? u.storeys),
     variants: u.variants.map((v) => ({ ...v, position: positionMs(v.position) })),
     keySpaces: u.keySpaces.map((k) => KEY_SPACES_MS[k] ?? k),
     floorPlanNote: text?.floorPlanNote ?? u.floorPlanNote,
@@ -419,12 +485,13 @@ const SRC_MS: Record<string, string> = {
   "Airria Plus brochure": "Brosur Airria Plus",
   "Phase 3 price list, 07/09/2026": "Senarai harga Fasa 3, 07/09/2026",
   "Brochure and price list": "Brosur dan senarai harga",
+  "kindle-estate.com.my, permit details": "kindle-estate.com.my, butiran permit",
 };
 
 const WT = "wellington-garden-terrace";
 const WG = "wellington-garden-homes";
-const NG = "norton-garden";
 const AP = "airria-plus";
+const KE = "kindle-estate";
 
 const QA_MS: Record<string, [string, string][]> = {
   [WT]: [
@@ -452,19 +519,6 @@ const QA_MS: Record<string, [string, string][]> = {
       "Brosur menampilkan Grand Entrance, Wellington Place, Stargazer's Gazebo dan Pocket Garden. Tanya perunding untuk senarai kemudahan penuh.",
     ],
   ],
-  [NG]: [
-    ["Apakah jenis pegangan tanahnya?", "Pajakan, 99 tahun, tamat pada 18/11/2119."],
-    [
-      "Adakah Norton Garden masih ada unit?",
-      "Brosur menyenaraikan jangkaan siap pada Julai 2025, dan tempoh sah permit iklannya telah tamat. Sila hubungi perunding untuk mengesahkan status unit dan harga semasa.",
-    ],
-    [
-      "Apa yang membezakan susun atur Norton Garden?",
-      "Linked Garden Home ini menawarkan pengalaman hidup ala Semi-D di atas lot 32' x 65', dengan taman lorong belakang 20 kaki dan clubhouse eksklusif untuk penduduk. Jenis G2, G4 dan G5 mempunyai ruang keluarga di tingkat atas.",
-    ],
-    ["Berapa jumlah unitnya?", "Brosur menyenaraikan 192 unit Garden Home dalam Fasa 2A-2, dengan keluasan binaan dari 2,090 hingga 2,258 sq ft."],
-    ["Adakah tanah ini mempunyai bebanan?", "Brosur menyenaraikan Public Bank Berhad (6463-H) sebagai bebanan tanah."],
-  ],
   [AP]: [
     [
       "Di manakah Airria Plus dan siapakah pemajunya?",
@@ -491,6 +545,33 @@ const QA_MS: Record<string, [string, string][]> = {
       "Kedua-duanya tidak dinyatakan dalam brosur atau senarai harga. Tanya Aqil tentang pegangan tanah, lesen pemaju, permit iklan dan jangkaan tarikh siap sebelum anda membuat booking.",
     ],
   ],
+
+  [KE]: [
+    [
+      "Siapakah pemajunya?",
+      "Maha Harapan Sdn Bhd (201401023489 / 1099576-T), anak syarikat milik penuh Y&G Corporation Bhd. Lesen pemaju 30752/04-2029/0094(A), permit iklan dan jualan 30752-1/02-2029/0157(N)-(S).",
+    ],
+    [
+      "Apakah maksud unit bawah dan unit atas?",
+      "Setiap blok townhouse dua tingkat menempatkan dua rumah berasingan, masing-masing dengan pintu masuk persendirian. Unit bawah berada di tingkat bawah dengan teres atau taman persendirian dan akses terus ke taman linear. Unit atas berada di tingkat atas dengan tangga sendiri dan dek bumbung pelbagai guna. Jenis E pula ialah rumah dua tingkat penuh.",
+    ],
+    [
+      "Berapakah harga rumahnya?",
+      "Butiran permit menyenaraikan harga jualan RM435,680 hingga RM458,080 untuk Jenis C, RM525,280 hingga RM547,680 untuk Jenis B1, RM547,680 hingga RM631,680 untuk Jenis A1 hingga A6, RM558,000 hingga RM581,280 untuk Jenis B3, B4 dan B6, RM547,680 hingga RM570,080 untuk Jenis B2 dan D, serta RM603,680 hingga RM626,080 untuk Jenis E. Tanya Aqil untuk harga unit semasa dan pakej.",
+    ],
+    [
+      "Apakah saiznya dan berapa jumlah unit?",
+      "Sebanyak 396 unit. Keluasan binaan ialah 1,101 sq ft (Jenis A1 hingga A6, 174 unit), 1,134 sq ft (Jenis B1, 138 unit), 1,220 sq ft (Jenis B2, 20 unit), 1,225 sq ft (Jenis B3, B4 dan B6, 16 unit), 886 sq ft (Jenis C, 12 unit), 1,223 sq ft (Jenis D, 18 unit) dan 1,260 sq ft (Jenis E, 18 unit), di atas lot 24' x 90', 24' x 76' dan 32' x 76'.",
+    ],
+    [
+      "Apakah jenis pegangan tanah dan bilakah jangkaan siapnya?",
+      "Pajakan, 99 tahun, tamat pada 24 November 2093. Jangkaan siap dalam 48 bulan, iaitu Mac 2030. Tanah ini dicagarkan kepada Alliance Bank Malaysia Berhad dan pihak berkuasa yang meluluskan ialah Majlis Perbandaran Selayang.",
+    ],
+    [
+      "Adakah ia berpagar dan berpengawal, dan apa ciri hijaunya?",
+      "Ya, berpagar dan berpengawal sepenuhnya dengan pemantauan 24/7. Rumah hanya menghadap utara atau selatan, menggunakan courtyard untuk cahaya dan pengudaraan, penebat bumbung rockwool, cat rendah VOC dan konkrit hijau, dan projek ini mendapat pensijilan GreenRE Bronze sementara.",
+    ],
+  ],
 };
 
 export function faqsMs(list: FAQ[]): FAQ[] {
@@ -506,6 +587,8 @@ export const NEARBY_NAMES_MS: Record<string, string> = {
   "LATAR Highway": "Lebuhraya LATAR",
   "DASH Highway": "Lebuhraya DASH",
   "LATAR Expressway": "Lebuhraya LATAR",
+  "Jaya Grocer (upcoming, Emerald Central)": "Jaya Grocer (akan datang, Emerald Central)",
+  "Selgate Hospital (future)": "Hospital Selgate (akan datang)",
 };
 
 /* Site wide wording */

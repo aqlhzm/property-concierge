@@ -284,7 +284,7 @@ export function ProjectView({ slug, lang }: { slug: string; lang: Lang }) {
               </ul>
             </details>
           )}
-          <p className="mt-3 text-[12px] text-muted">{tx.noDistances}</p>
+          <p className="mt-3 text-[12px] text-muted">{nearby.some((n) => n.distanceKm) ? tx.developerDistances : tx.noDistances}</p>
         </div>
         <div className="flex flex-col rounded-[20px] border border-line bg-surface p-5 sm:p-8">
           <p className="text-[11px] tracking-[0.14em] text-muted uppercase sm:text-[13px]">{project.salesGallery.heading ?? tx.salesGallery}</p>

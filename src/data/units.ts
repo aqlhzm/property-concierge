@@ -1,4 +1,4 @@
-import { IMAGES, MEDIA_BASE as M } from "./projects";
+import { IMAGES, KE, MEDIA_BASE as M } from "./projects";
 import type { UnitType } from "./types";
 
 /** 12 unit types migrated from Base44. All verified 4 bed / 3 bath from brochure floor plans. */
@@ -7,10 +7,7 @@ const PRICE_ON_REQUEST = "Price on request";
 const WT_NOTE_BASE = "Redrawn from the EcoWorld Wellington Garden brochure for clarity.";
 const WG_NOTE =
   "Not to scale. Redrawn from the EcoWorld Wellington Garden brochure for clarity; refer to the developer's sales kit for final layouts.";
-const NG_NOTE =
-  "Not to scale. Redrawn from the EcoWorld Norton Garden brochure for clarity; refer to the developer's sales kit for final layouts.";
 const CONFIRM = "Availability requires consultant confirmation.";
-const RECONFIRM = "Availability and pricing must be reconfirmed with the developer.";
 
 const wgImage = { url: IMAGES.wellingtonSemiD, caption: "Garden Home 24' x 55' (semi detached)", label: "Artist's impression" as const };
 
@@ -27,6 +24,85 @@ const AP_SPACES = ["Ground floor Bedroom 3 with Bath 2", "First floor study area
 
 const WT_SPACES = ["Ground floor Bedroom 4 with Bath 3", "Living & dining", "Kitchen & yard", "Store", "Car porch"];
 const WG_SPACES = ["Four bedrooms", "Living & dining", "Kitchen", "Car porch"];
+
+
+/* Kindle Estate */
+const KE_PLAN = "https://kindle-estate.com.my/wp-content/uploads";
+const KE_NOTE = "Not to scale. The developer's floor plan, linked from kindle-estate.com.my; refer to the SPA for final layouts.";
+const KE_AVAIL = "Permit price range for this type group. Unit prices and availability must be confirmed with the consultant.";
+const KE_LOWER = "Lower unit (ground floor)";
+const KE_UPPER = "Upper unit (first floor + rooftop)";
+const keUnit = (
+  code: string,
+  name: string,
+  storeys: string,
+  lotSize: string,
+  mainSqft: number,
+  accessorySqft: number,
+  position: string,
+  planPath: string,
+  keySpaces: string[],
+  priceLabel: string,
+  sortOrder: number,
+  opts: Partial<UnitType> = {},
+): UnitType => ({
+  id: `ke-${code.toLowerCase()}`,
+  projectSlug: "kindle-estate",
+  code,
+  name,
+  storeys,
+  bedrooms: 3,
+  bathrooms: 2,
+  builtUpMin: mainSqft,
+  builtUpMax: mainSqft,
+  lotSize,
+  variants: [
+    { position: `${position}, main parcel (built up)`, builtUpSqft: mainSqft },
+    { position: "Accessory parcel (outdoor space)", builtUpSqft: accessorySqft },
+  ],
+  keySpaces,
+  floorPlanGround: `${KE_PLAN}/${planPath}`,
+  floorPlanFirst: "",
+  floorPlanColour: true,
+  floorPlanNote: KE_NOTE,
+  image: null,
+  priceLabel,
+  availabilityStatus: "To be confirmed",
+  availabilityNote: KE_AVAIL,
+  sortOrder,
+  ...opts,
+});
+const KE_A = "RM547,680 to RM631,680";
+const KE_B3 = "RM558,000 to RM581,280";
+const LOWER = ["Terrace", "Direct access to linear park", "Two car porch spaces", "Airwell"];
+const UPPER = ["Rooftop terrace", "Living, dining & kitchen", "Laundry"];
+const STUDY = "Flexible work / study area";
+const GARDEN = "Private garden";
+
+const KE_UNITS: UnitType[] = [
+  keUnit("A1", "Flourish Home Type A1", KE_LOWER, "24' x 90'", 1101, 420, "Intermediate", "2026/01/Type-A1.jpg", ["Courtyard", ...LOWER], KE_A, 1, {
+    image: { url: KE.livingDining, caption: "Living and dining under the skylight", label: "Show unit" },
+  }),
+  keUnit("B1", "Flourish Home Type B1", KE_UPPER, "24' x 90'", 1134, 530, "Intermediate", "2026/01/Type-B1.jpg", UPPER, "RM525,280 to RM547,680", 2),
+  keUnit("A2", "Serene Home Type A2", KE_LOWER, "29' x 90'", 1101, 697, "End lot", "2026/01/Type-A2.jpg", [GARDEN, ...LOWER], KE_A, 3),
+  keUnit("A3", "Serene Home Type A3", KE_LOWER, "29' x 90'", 1101, 697, "End lot", "2026/01/Type-A3.jpg", [GARDEN, STUDY, ...LOWER], KE_A, 4),
+  keUnit("B2", "Serene Home Type B2", KE_UPPER, "24' x 90'", 1220, 530, "End lot", "2026/03/Type-B2_2.jpg", UPPER, "RM547,680 to RM570,080", 5),
+  keUnit("B3", "Serene Home Type B3", KE_UPPER, "24' x 90'", 1225, 603, "End lot", "2026/01/Type-B3.jpg", [STUDY, ...UPPER], KE_B3, 6),
+  keUnit("A4", "Garden Home Type A4", KE_LOWER, "44' x 90'", 1101, 1516, "Corner lot", "2026/01/Type-A4.jpg", [GARDEN, STUDY, ...LOWER], KE_A, 7),
+  keUnit("B4", "Garden Home Type B4", KE_UPPER, "24' x 90'", 1225, 603, "Corner lot", "2026/01/Type-B4.jpg", [STUDY, ...UPPER], KE_B3, 8),
+  keUnit("A5", "Garden Home Type A5", KE_LOWER, "44' x 90'", 1101, 1521, "Corner lot", "2026/01/Type-A5.jpg", [GARDEN, ...LOWER], KE_A, 9),
+  keUnit("B5", "Garden Home Type B5", KE_UPPER, "24' x 90'", 1220, 530, "Corner lot", "2026/01/Type-B5.jpg", UPPER, PRICE_ON_REQUEST, 10, {
+    availabilityNote: "Type B5 is not listed separately in the permit price details. Price and availability must be confirmed with the consultant.",
+  }),
+  keUnit("A6", "Garden Home Type A6", KE_LOWER, "34' x 90'", 1101, 970, "End lot", "2026/01/Type-A6.jpg", [GARDEN, STUDY, ...LOWER], KE_A, 11),
+  keUnit("B6", "Garden Home Type B6", KE_UPPER, "24' x 90'", 1225, 603, "End lot", "2026/01/Type-B6.jpg", [STUDY, ...UPPER], KE_B3, 12),
+  keUnit("C", "Parkview Home Type C", KE_LOWER, "24' x 76'", 886, 387, "Parkview", "2026/01/Type-C.jpg", ["Courtyard", STUDY, "Direct access to tunnel park and linear park", "Two car porch spaces"], "RM435,680 to RM458,080", 13, {
+    bedrooms: 2,
+    image: { url: KE.showUnitTypeC, caption: "Show unit, Type C lower unit", label: "Show unit" },
+  }),
+  keUnit("D", "Parkview Home Type D", "Upper unit (first floor)", "32' x 76'", 1223, 269, "Parkview", "2026/03/Type-D_2.jpg", ["Balcony", "Living, dining & kitchen", "Located above the tunnel park"], "RM547,680 to RM570,080", 14),
+  keUnit("E", "Parkview Home Type E", "Double storey", "24' x 76'", 1260, 387, "Parkview", "2026/01/Type-E.jpg", ["Courtyard", "Ground floor bedroom", "Store", "Direct access to tunnel park and linear park"], "RM603,680 to RM626,080", 15),
+];
 
 export const units: UnitType[] = [
   // Wellington Garden: Terrace Homes 18' x 65'
@@ -172,112 +248,6 @@ export const units: UnitType[] = [
     sortOrder: 4,
   },
 
-  // Norton Garden: Linked Garden Homes 32' x 65'
-  {
-    ...base,
-    id: "ng-g1",
-    projectSlug: "norton-garden",
-    code: "G1",
-    name: "Linked Garden Home Type G1",
-    builtUpMin: 2090,
-    builtUpMax: 2129,
-    lotSize: "32' x 65'",
-    variants: [
-      { position: "Corner / End", builtUpSqft: 2129 },
-      { position: "Intermediate", builtUpSqft: 2090 },
-    ],
-    keySpaces: ["Double volume void", "Ground floor Bedroom 4 with Bath 3", "Living, dining & kitchen", "Yard & store", "Car porch"],
-    floorPlanGround: `${M}/0352d2c6-0a2a-4130-a29a-03e5e73dfbe9.webp`,
-    floorPlanFirst: `${M}/d87fc44f-3e63-46b8-9885-4066a28d85e1.webp`,
-    floorPlanNote: NG_NOTE,
-    image: null,
-    availabilityNote: RECONFIRM,
-    sortOrder: 1,
-  },
-  {
-    ...base,
-    id: "ng-g2",
-    projectSlug: "norton-garden",
-    code: "G2",
-    name: "Linked Garden Home Type G2",
-    builtUpMin: 2202,
-    builtUpMax: 2240,
-    lotSize: "32' x 65'",
-    variants: [
-      { position: "Corner / End", builtUpSqft: 2240 },
-      { position: "Intermediate", builtUpSqft: 2202 },
-    ],
-    keySpaces: ["First floor family area", "Ground floor leisure area", "Ground floor Bedroom 4 with Bath 3", "Living, dining & kitchen", "Car porch"],
-    floorPlanGround: `${M}/ecba5a4f-19e5-4c1e-85f5-44915e03a00b.webp`,
-    floorPlanFirst: `${M}/5712bf79-81c8-4cd6-906a-ec5d08591cf9.webp`,
-    floorPlanNote: NG_NOTE,
-    image: null,
-    availabilityNote: RECONFIRM,
-    sortOrder: 2,
-  },
-  {
-    ...base,
-    id: "ng-g3",
-    projectSlug: "norton-garden",
-    code: "G3",
-    name: "Linked Garden Home Type G3",
-    builtUpMin: 2105,
-    builtUpMax: 2143,
-    lotSize: "32' x 65'",
-    variants: [
-      { position: "Corner / End", builtUpSqft: 2143 },
-      { position: "Intermediate", builtUpSqft: 2105 },
-    ],
-    keySpaces: ["Double volume void", "Ground floor Bedroom 4 with Bath 3", "Living, dining & kitchen", "Car porch"],
-    floorPlanGround: `${M}/906da5a3-3fe4-4e25-aba2-e0a20df1526c.webp`,
-    floorPlanFirst: `${M}/07705dd3-a0e9-4584-91e2-e32343ca09df.webp`,
-    floorPlanNote: NG_NOTE,
-    image: null,
-    availabilityNote: RECONFIRM,
-    sortOrder: 3,
-  },
-  {
-    ...base,
-    id: "ng-g4",
-    projectSlug: "norton-garden",
-    code: "G4",
-    name: "Linked Garden Home Type G4",
-    builtUpMin: 2201,
-    builtUpMax: 2240,
-    lotSize: "32' x 65'",
-    variants: [
-      { position: "Corner / End", builtUpSqft: 2240 },
-      { position: "Intermediate", builtUpSqft: 2201 },
-    ],
-    keySpaces: ["First floor family area", "Ground floor Bedroom 4 with Bath 3", "Living, dining & kitchen", "Car porch"],
-    floorPlanGround: `${M}/c1b59cb5-0e33-403d-ba65-b628c807d54a.webp`,
-    floorPlanFirst: `${M}/feea7c02-a79b-4f31-98ca-17a5cfd352c4.webp`,
-    floorPlanNote: NG_NOTE,
-    image: null,
-    availabilityNote: RECONFIRM,
-    sortOrder: 4,
-  },
-  {
-    ...base,
-    id: "ng-g5",
-    projectSlug: "norton-garden",
-    code: "G5",
-    name: "Linked Garden Home Type G5",
-    builtUpMin: 2216,
-    builtUpMax: 2258,
-    lotSize: "32' x 65'",
-    variants: [
-      { position: "Corner / End", builtUpSqft: 2258 },
-      { position: "Intermediate", builtUpSqft: 2216 },
-    ],
-    keySpaces: ["First floor family area", "Ground floor Bedroom 4", "Living, dining & kitchen", "Car porch"],
-    floorPlanGround: `${M}/ebf84ede-0abe-4d61-8705-15fac16f32a0.webp`,
-    floorPlanFirst: `${M}/1840b9bb-226f-4c52-b5c8-69c09f1f8345.webp`,
-    floorPlanNote: NG_NOTE,
-    image: null,
-    availabilityNote: RECONFIRM,
-    sortOrder: 5,
-  },
   // Airria Plus, Kundang: Phase 3 (price list dated 07/09/2026). The brochure shows plans for A1, B1, C1 and D1;
   // the other codes in the price list (A2 to A6, B2 to B6, C2, D2) share each type's lot size.
   {
@@ -367,4 +337,8 @@ export const units: UnitType[] = [
     availabilityNote: "Net prices for the 6 Type D lots in the Phase 3 price list (7 Sep 2026). Land area 2,852 to 4,370 sq ft. Availability must be confirmed with the consultant.",
     sortOrder: 4,
   },
+
+  // Kindle Estate, Rawang: 2 storey townhouses split into a lower unit and an upper unit (each its own home).
+  // Sizes, rooms and plans from the developer's floor plan sheets; prices are the permit min/max per type group.
+  ...KE_UNITS,
 ];
