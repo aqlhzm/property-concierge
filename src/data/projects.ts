@@ -529,7 +529,7 @@ export const projects: Project[] = [
       "Rooftop decks (upper units)",
     ],
     // Owner's own photos from the sales gallery and show units (Google Drive "Kindle Estate Content", 17 Dec 2026).
-    heroImage: { url: KE.townhouseRow, caption: "Show unit townhouse row", label: "Actual photograph" },
+    heroImage: { url: KE.townhouseLandscape, caption: "Townhouse row with landscaped frontage", label: "Actual photograph" },
     cardImage: { url: KE.cover, caption: "Kindle Estate Sales Gallery", label: "Actual photograph" },
     gallery: [
       { url: KE.townhouseRow, caption: "Show unit townhouse row", label: "Actual photograph", set: "exterior" },
