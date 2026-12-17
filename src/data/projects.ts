@@ -80,6 +80,7 @@ export const KE = {
   studyNook: `${KE_DIR}/study-nook.webp`,
   rooftopTerrace: `${KE_DIR}/rooftop-terrace.webp`,
   salesGallery: `${KE_DIR}/sales-gallery.webp`,
+  cover: `${KE_DIR}/cover-sales-gallery.webp`,
   salesGallerySide: `${KE_DIR}/sales-gallery-side.webp`,
   pondGarden: `${KE_DIR}/pond-garden.webp`,
   gardenWalkway: `${KE_DIR}/garden-walkway.webp`,
@@ -525,8 +526,8 @@ export const projects: Project[] = [
       "Rooftop decks (upper units)",
     ],
     // Owner's own photos from the sales gallery and show units (Google Drive "Kindle Estate Content", 17 Dec 2026).
-    heroImage: { url: KE.townhouseRow, caption: "Show unit townhouse row", label: "Actual photograph" },
-    cardImage: { url: KE.salesGallery, caption: "Kindle Estate Sales Gallery", label: "Actual photograph" },
+    heroImage: { url: KE.cover, caption: "Kindle Estate Sales Gallery", label: "Actual photograph" },
+    cardImage: { url: KE.cover, caption: "Kindle Estate Sales Gallery", label: "Actual photograph" },
     gallery: [
       { url: KE.townhouseRow, caption: "Show unit townhouse row", label: "Actual photograph", set: "exterior" },
       { url: KE.showUnitTypeC, caption: "Show unit, Type C lower unit", label: "Show unit", set: "exterior" },
