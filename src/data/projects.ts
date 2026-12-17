@@ -243,7 +243,8 @@ export const projects: Project[] = [
       "Expected completion November 2026",
     ],
     facilities: WELLINGTON_FACILITIES,
-    heroImage: { url: "/projects/wellington-garden/terrace-cover.webp", caption: "Terrace home at dusk", label: "Illustration" },
+    heroImage: { url: IMAGES.wellingtonTerrace, caption: "Terrace Homes, Types T2 & T5", label: "Artist's impression" },
+    cardImage: { url: "/projects/wellington-garden/terrace-cover.webp", caption: "Terrace home at dusk", label: "Illustration" },
     gallery: [
       { url: IMAGES.wellingtonTerrace, caption: "Terrace Homes, Types T2 & T5", label: "Artist's impression", set: "exterior" },
       ILLUSTRATION.terraceFacade,
@@ -526,7 +527,7 @@ export const projects: Project[] = [
       "Rooftop decks (upper units)",
     ],
     // Owner's own photos from the sales gallery and show units (Google Drive "Kindle Estate Content", 17 Dec 2026).
-    heroImage: { url: KE.cover, caption: "Kindle Estate Sales Gallery", label: "Actual photograph" },
+    heroImage: { url: KE.townhouseRow, caption: "Show unit townhouse row", label: "Actual photograph" },
     cardImage: { url: KE.cover, caption: "Kindle Estate Sales Gallery", label: "Actual photograph" },
     gallery: [
       { url: KE.townhouseRow, caption: "Show unit townhouse row", label: "Actual photograph", set: "exterior" },
@@ -539,7 +540,7 @@ export const projects: Project[] = [
       { url: KE.livingColour, caption: "Living room, styled", label: "Show unit", set: "interior" },
       { url: KE.studyNook, caption: "Flexible work and study area", label: "Show unit", set: "interior" },
       { url: KE.rooftopTerrace, caption: "Rooftop terrace", label: "Show unit", set: "interior" },
-      { url: KE.salesGallery, caption: "Kindle Estate Sales Gallery", label: "Actual photograph", set: "facilities" },
+      { url: KE.cover, caption: "Kindle Estate Sales Gallery", label: "Actual photograph", set: "facilities" },
       { url: KE.salesGallerySide, caption: "Sales gallery glasshouse", label: "Actual photograph", set: "facilities" },
       { url: KE.pondGarden, caption: "Water garden at the sales gallery", label: "Actual photograph", set: "facilities" },
       { url: KE.gardenWalkway, caption: "Garden walkway", label: "Actual photograph", set: "facilities" },
