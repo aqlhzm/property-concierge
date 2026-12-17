@@ -18,12 +18,18 @@ function PlanViewer({ unit, projectName }: { unit: UnitType; projectName: string
   const [zoom, setZoom] = useState(1);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const t = useT().unit;
-  const src = floor === "ground" ? unit.floorPlanGround : unit.floorPlanFirst;
-  const alt = t.planAlt(projectName, unit.name, floor);
+  // One sheet for the whole home (e.g. a lower or upper townhouse unit): no floor tabs
+  const single = !unit.floorPlanFirst;
+  const src = floor === "ground" || single ? unit.floorPlanGround : unit.floorPlanFirst;
+  const alt = single ? t.planAltSingle(projectName, unit.name) : t.planAlt(projectName, unit.name, floor);
+  const planClass = unit.floorPlanColour ? "object-contain" : "plan-invert object-contain";
 
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-3">
+        {single ? (
+          <p className="text-[13px] font-medium text-muted sm:text-[14px]">{t.floorPlan}</p>
+        ) : (
         <div role="tablist" aria-label={t.floor} className="inline-flex rounded-full bg-black/30 p-1">
           {(["ground", "first"] as const).map((f) => (
             <button
@@ -44,6 +50,7 @@ function PlanViewer({ unit, projectName }: { unit: UnitType; projectName: string
             </button>
           ))}
         </div>
+        )}
         <button
           type="button"
           onClick={() => dialogRef.current?.showModal()}
@@ -61,7 +68,7 @@ function PlanViewer({ unit, projectName }: { unit: UnitType; projectName: string
         className="relative aspect-[4/5] w-full cursor-zoom-in overflow-hidden rounded-[18px] border border-white/10 bg-[#0b0d0c]"
         aria-label={t.openFull(alt)}
       >
-        <Image src={src} alt={alt} fill sizes="(min-width: 1024px) 40vw, 100vw" className="plan-invert object-contain p-4" />
+        <Image src={src} alt={alt} fill sizes="(min-width: 1024px) 40vw, 100vw" className={`${planClass} p-4`} />
       </button>
       <p className="text-[13px] leading-relaxed text-muted">{unit.floorPlanNote}</p>
 
@@ -74,7 +81,8 @@ function PlanViewer({ unit, projectName }: { unit: UnitType; projectName: string
         <div className="flex h-full flex-col">
           <div className="flex items-center justify-between gap-2 border-b border-white/10 px-4 py-3">
             <p className="truncate text-[14px]">
-              {unit.name} · {floor === "ground" ? t.groundFloor : t.firstFloor}
+              {unit.name}
+              {single ? "" : ` · ${floor === "ground" ? t.groundFloor : t.firstFloor}`}
             </p>
             <div className="flex items-center gap-1">
               <button type="button" aria-label={t.zoomOut} onClick={() => setZoom((z) => Math.max(1, z - 0.5))} className="grid size-11 place-items-center rounded-full hover:bg-white/10">
@@ -91,7 +99,7 @@ function PlanViewer({ unit, projectName }: { unit: UnitType; projectName: string
           </div>
           <div className="flex-1 overflow-auto" style={{ touchAction: "pan-x pan-y pinch-zoom" }}>
             <div className="relative mx-auto h-full min-h-[70vh]" style={{ width: `${zoom * 100}%`, height: `${zoom * 100}%` }}>
-              <Image src={src} alt={alt} fill sizes="100vw" className="plan-invert object-contain p-6" />
+              <Image src={src} alt={alt} fill sizes="100vw" className={`${planClass} p-6`} />
             </div>
           </div>
         </div>

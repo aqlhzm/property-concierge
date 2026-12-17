@@ -119,7 +119,10 @@ export type UnitType = {
   variants: { position: string; builtUpSqft: number }[];
   keySpaces: string[];
   floorPlanGround: string;
+  /** Empty when the developer shows the whole home on one sheet (the floor tabs are then hidden) */
   floorPlanFirst: string;
+  /** The developer's own coloured plan: shown as it is, not inverted for the dark theme */
+  floorPlanColour?: boolean;
   floorPlanNote: string;
   image: GalleryImage | null;
   priceLabel: string;

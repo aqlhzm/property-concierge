@@ -42,6 +42,8 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       // All images: HD photography and floor plans on the owner's media storage
       new URL("https://d2ol7oe51mr4n9.cloudfront.net/user_2wyjxahmz9PtKeHoIbEemDKyafc/**"),
+      // Kindle Estate floor plans, linked from the developer's own site (fetched and resized by the image optimizer, same origin to the browser)
+      new URL("https://kindle-estate.com.my/wp-content/uploads/**"),
     ],
     qualities: [75, 85, 90],
     formats: ["image/avif", "image/webp"],
@@ -52,6 +54,9 @@ const nextConfig: NextConfig = {
   // aqilgotkeys.com without www is redirected to www by Vercel's domain settings.
   async redirects() {
     return [
+      // Norton Garden was taken off the site (17 Dec 2026): old links land on the developments list
+      { source: "/projects/norton-garden", destination: "/projects", permanent: false },
+      { source: "/ms/projects/norton-garden", destination: "/ms/projects", permanent: false },
       {
         source: "/:path*",
         has: [{ type: "host", value: "property-concierge-ten.vercel.app" }],

@@ -3,10 +3,12 @@ import type { FAQ, NearbyPlace, UpfrontCostItem, WhatsAppContext } from "./types
 
 const WT = "wellington-garden-terrace";
 const WG = "wellington-garden-homes";
-const NG = "norton-garden";
 const AP = "airria-plus";
 const AP_SRC = "Airria Plus brochure";
 const AP_PRICE = "Phase 3 price list, 07/09/2026";
+const KE = "kindle-estate";
+const KE_SRC = "kindle-estate.com.my";
+const KE_PERMIT = "kindle-estate.com.my, permit details";
 
 export const faqs: FAQ[] = [
   // Wellington Garden: Terrace Homes
@@ -25,12 +27,6 @@ export const faqs: FAQ[] = [
   { projectSlug: WG, sortOrder: 5, source: "Developer brochure", question: "Is there a Bumiputra discount?", answer: "The brochure states a 7% discount for Bumiputra purchasers." },
   { projectSlug: WG, sortOrder: 6, source: "Developer brochure", question: "What facilities are shown in the brochure?", answer: "The brochure features the Grand Entrance, Wellington Place, the Stargazer's Gazebo and a Pocket Garden. Ask the consultant for the full facility list." },
 
-  // Norton Garden
-  { projectSlug: NG, sortOrder: 1, source: "Developer brochure", question: "What is the land tenure?", answer: "Leasehold, 99 years, expiring 18/11/2119." },
-  { projectSlug: NG, sortOrder: 2, source: "Developer brochure", question: "Is Norton Garden still available?", answer: "The brochure lists an expected completion date of July 2025, and its advertising permit validity period has ended. Please speak to the consultant to confirm current availability and pricing." },
-  { projectSlug: NG, sortOrder: 3, source: "Developer brochure", question: "What makes the Norton Garden layout different?", answer: "The linked Garden Home offers a semi detached living experience on a 32' x 65' lot, with 20 ft back lane gardens and an exclusive residents' clubhouse. Types G2, G4 and G5 include a first floor family area." },
-  { projectSlug: NG, sortOrder: 4, source: "Developer brochure", question: "How many units are there?", answer: "The brochure lists 192 Garden Home units in Phase 2A-2, with built up sizes from 2,090 to 2,258 sq ft." },
-  { projectSlug: NG, sortOrder: 5, source: "Developer brochure", question: "Is the land encumbered?", answer: "The brochure lists Public Bank Berhad (6463-H) as the land encumbrance." },
   // Airria Plus, Kundang
   { projectSlug: AP, sortOrder: 1, source: AP_SRC, question: "Where is Airria Plus and who is the developer?", answer: "Airria Plus is a 59 acre residential development in Kundang, Selangor, by Adenland (Kundang) Sdn Bhd (970958-D). It is reached via the LATAR Expressway, the Guthrie Corridor Expressway and the North South Expressway." },
   { projectSlug: AP, sortOrder: 2, source: AP_PRICE, question: "How much are the Phase 3 homes?", answer: "Net selling prices in the Phase 3 price list run from RM672,100 (Type A intermediate) to RM1,074,200 (Type D corner), across 156 lots in Blocks 24, 25, 31 to 35 and 37 to 43. Prices and availability change, so confirm the unit with the consultant." },
@@ -38,6 +34,13 @@ export const faqs: FAQ[] = [
   { projectSlug: AP, sortOrder: 4, source: AP_SRC, question: "Which home types are there?", answer: "All are double storey terrace homes with four bedrooms and three bathrooms. Type A is 20' x 65' (2,046 to 2,094 sq ft), Type B is 20' x 68' (2,165 to 2,213 sq ft), Type C is a 22' x 65' corner (2,308 sq ft) and Type D is 22' x 68' corner or end lot (2,443 sq ft). Every layout has a ground floor bedroom and a first floor study area." },
   { projectSlug: AP, sortOrder: 5, source: AP_SRC, question: "What facilities are planned?", answer: "A clubhouse with a badminton court, gymnasium, café, kindergarten, surau and management office, beside a 7 acre central lake park with a 25m lap pool, wading pool, BBQ pit, two kids playgrounds, two outdoor gyms, a viewing deck, amphitheatre, tree house, jungle trail, a 1km jogging and cycling track, a community spice garden, sunken lounge, multi purpose sport court, garden park and a guard house." },
   { projectSlug: AP, sortOrder: 6, source: "Brochure and price list", question: "What is the land tenure and expected completion?", answer: "Neither is stated in the brochure or the price list. Ask Aqil for the tenure, the developer licence, the advertising permit and the expected completion date before you book." },
+  // Kindle Estate, Rawang
+  { projectSlug: KE, sortOrder: 1, source: KE_PERMIT, question: "Who is the developer?", answer: "Maha Harapan Sdn Bhd (201401023489 / 1099576-T), a wholly owned subsidiary of Y&G Corporation Bhd. Developer's licence 30752/04-2029/0094(A), advertisement and sales permit 30752-1/02-2029/0157(N)-(S)." },
+  { projectSlug: KE, sortOrder: 2, source: KE_SRC, question: "What is a lower unit and an upper unit?", answer: "Each two storey townhouse block holds two separate homes, each with its own private entrance. The lower unit is on the ground floor with a terrace or private garden and direct access to the linear park. The upper unit is on the first floor with its own staircase and a multi-purpose rooftop deck. Type E is a full double storey home." },
+  { projectSlug: KE, sortOrder: 3, source: KE_PERMIT, question: "How much are the homes?", answer: "The permit details list selling prices from RM435,680 to RM458,080 for Type C, RM525,280 to RM547,680 for Type B1, RM547,680 to RM631,680 for Types A1 to A6, RM558,000 to RM581,280 for Types B3, B4 and B6, RM547,680 to RM570,080 for Types B2 and D, and RM603,680 to RM626,080 for Type E. Ask Aqil for the current unit price and any packages." },
+  { projectSlug: KE, sortOrder: 4, source: KE_PERMIT, question: "What sizes and how many units are there?", answer: "396 units in total. Built up areas are 1,101 sq ft (Types A1 to A6, 174 units), 1,134 sq ft (Type B1, 138 units), 1,220 sq ft (Type B2, 20 units), 1,225 sq ft (Types B3, B4 and B6, 16 units), 886 sq ft (Type C, 12 units), 1,223 sq ft (Type D, 18 units) and 1,260 sq ft (Type E, 18 units), on 24' x 90', 24' x 76' and 32' x 76' lots." },
+  { projectSlug: KE, sortOrder: 5, source: KE_PERMIT, question: "What is the land tenure and expected completion?", answer: "Leasehold, 99 years, expiring 24 November 2093. Expected completion is 48 months, March 2030. The land is encumbered to Alliance Bank Malaysia Berhad and the approving authority is Majlis Perbandaran Selayang." },
+  { projectSlug: KE, sortOrder: 6, source: KE_SRC, question: "Is it gated and guarded, and what makes it green?", answer: "Yes, fully gated and guarded with 24/7 surveillance. Homes face only north or south, use courtyards for daylight and ventilation, rockwool roof insulation, low VOC paint and green concrete, and the project has a provisional GreenRE Bronze certification." },
 ];
 
 const highways = (slug: string, source: string): NearbyPlace[] =>
@@ -54,7 +57,6 @@ const highways = (slug: string, source: string): NearbyPlace[] =>
 export const nearbyPlaces: NearbyPlace[] = [
   ...highways(WT, "Developer digital brochure (no distance stated)"),
   ...highways(WG, "Developer brochure (no distance stated)"),
-  ...highways(NG, "Developer brochure (no distance stated)"),
   ...([
     ["North South Expressway", "Highway"],
     ["Guthrie Corridor Expressway", "Highway"],
@@ -77,6 +79,34 @@ export const nearbyPlaces: NearbyPlace[] = [
     distanceKm: null,
     travelTimeMin: null,
     source: "Airria Plus brochure, location map (no distance stated)",
+    sortOrder: i + 1,
+  })),
+  ...([
+    ["North South Expressway", "Highway", null],
+    ["LATAR Expressway", "Highway", null],
+    ["Guthrie Corridor Expressway", "Highway", null],
+    ["Tasik Puteri Golf & Country Club", "Leisure", 5],
+    ["AEON Rawang", "Shopping", 6],
+    ["Anggun City", "Shopping", 6],
+    ["Jaya Grocer (upcoming, Emerald Central)", "Shopping", 7],
+    ["NSK Rawang", "Shopping", 8],
+    ["Kundang Lakes Country Club", "Leisure", 8],
+    ["SK Taman Desa", "School", 5],
+    ["SMK Taman Desa 1 & 2", "School", 5],
+    ["SMK Bandar Tasik Puteri", "School", 5],
+    ["SJK (C) Kundang", "School", 6],
+    ["Straits International School", "School", 6],
+    ["Selgate Hospital (future)", "Healthcare", 5],
+    ["KPJ Rawang", "Healthcare", 11],
+    ["Hospital Sungai Buloh", "Healthcare", 20],
+    ["Templer Park", "Leisure", 16],
+  ] as const).map(([name, category, km], i): NearbyPlace => ({
+    projectSlug: KE,
+    name,
+    category,
+    distanceKm: km,
+    travelTimeMin: null,
+    source: "kindle-estate.com.my, location list (distances by the developer)",
     sortOrder: i + 1,
   })),
 ];

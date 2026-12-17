@@ -86,7 +86,7 @@ export function LeadEditor({ leadId, status, priority, nextAction, nextFollowUpA
           name="nextAction"
           defaultValue={nextAction ?? ""}
           maxLength={200}
-          placeholder="e.g. Send Norton Garden price list"
+          placeholder="e.g. Send Kindle Estate price list"
           className="field mt-1.5"
         />
       </div>
