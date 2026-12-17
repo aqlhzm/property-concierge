@@ -229,6 +229,8 @@ export const CAPTIONS_MS: Record<string, string> = {
   "Dining and dry kitchen styling idea": "Idea hiasan ruang makan dan dapur kering",
   "Ground floor bedroom styling idea": "Idea hiasan bilik tidur tingkat bawah",
   "Show unit townhouse row": "Deretan townhouse show unit",
+  "Show unit Type C facade": "Fasad show unit Jenis C",
+  "Townhouse row with landscaped frontage": "Deretan townhouse dengan landskap hadapan",
   "Show unit, Type C lower unit": "Show unit, unit bawah Jenis C",
   "Private entrance and car porch": "Pintu masuk persendirian dan porch kereta",
   "Show units and rooftop glasshouse": "Show unit dan rumah kaca di bumbung",

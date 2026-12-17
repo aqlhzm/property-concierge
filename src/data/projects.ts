@@ -81,6 +81,8 @@ export const KE = {
   rooftopTerrace: `${KE_DIR}/rooftop-terrace.webp`,
   salesGallery: `${KE_DIR}/sales-gallery.webp`,
   cover: `${KE_DIR}/cover-sales-gallery.webp`,
+  typeCFacade: `${KE_DIR}/type-c-facade.webp`,
+  townhouseLandscape: `${KE_DIR}/townhouse-landscape.webp`,
   salesGallerySide: `${KE_DIR}/sales-gallery-side.webp`,
   pondGarden: `${KE_DIR}/pond-garden.webp`,
   gardenWalkway: `${KE_DIR}/garden-walkway.webp`,
@@ -531,6 +533,8 @@ export const projects: Project[] = [
     cardImage: { url: KE.cover, caption: "Kindle Estate Sales Gallery", label: "Actual photograph" },
     gallery: [
       { url: KE.townhouseRow, caption: "Show unit townhouse row", label: "Actual photograph", set: "exterior" },
+      { url: KE.typeCFacade, caption: "Show unit Type C facade", label: "Actual photograph", set: "exterior" },
+      { url: KE.townhouseLandscape, caption: "Townhouse row with landscaped frontage", label: "Actual photograph", set: "exterior" },
       { url: KE.showUnitTypeC, caption: "Show unit, Type C lower unit", label: "Show unit", set: "exterior" },
       { url: KE.showUnitEntrance, caption: "Private entrance and car porch", label: "Show unit", set: "exterior" },
       { url: KE.showVillage, caption: "Show units and rooftop glasshouse", label: "Actual photograph", set: "exterior" },
