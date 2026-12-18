@@ -90,7 +90,9 @@ const KE_UNITS: UnitType[] = [
   keUnit("B3", "Serene Home Type B3", KE_UPPER, "24' x 90'", 1225, 603, "End lot", "2026/01/Type-B3.jpg", [STUDY, ...UPPER], KE_B3, 6),
   keUnit("A4", "Garden Home Type A4", KE_LOWER, "44' x 90'", 1101, 1516, "Corner lot", "2026/01/Type-A4.jpg", [GARDEN, STUDY, ...LOWER], KE_A, 7),
   keUnit("B4", "Garden Home Type B4", KE_UPPER, "24' x 90'", 1225, 603, "Corner lot", "2026/01/Type-B4.jpg", [STUDY, ...UPPER], KE_B3, 8),
-  keUnit("A5", "Garden Home Type A5", KE_LOWER, "44' x 90'", 1101, 1521, "Corner lot", "2026/01/Type-A5.jpg", [GARDEN, ...LOWER], KE_A, 9),
+  keUnit("A5", "Garden Home Type A5", KE_LOWER, "44' x 90'", 1101, 1521, "Corner lot", "2026/01/Type-A5.jpg", [GARDEN, ...LOWER], PRICE_ON_REQUEST, 9, {
+    availabilityNote: "Type A5 is not listed in the permit price details. Price and availability must be confirmed with the consultant.",
+  }),
   keUnit("B5", "Garden Home Type B5", KE_UPPER, "24' x 90'", 1220, 530, "Corner lot", "2026/01/Type-B5.jpg", UPPER, PRICE_ON_REQUEST, 10, {
     availabilityNote: "Type B5 is not listed separately in the permit price details. Price and availability must be confirmed with the consultant.",
   }),

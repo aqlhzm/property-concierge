@@ -170,7 +170,7 @@ export const PROJECTS_MS: Record<string, ProjectText> = {
     tagline: "Di sini kehidupan berkembang.",
     lifestyle: "Kejiranan townhouse berpagar dengan taman linear, courtyard dan dek bumbung, dari RM435,680.",
     description:
-      "Kindle Estate ialah kejiranan berpagar dan berpengawal sepenuhnya dengan 396 parkhome pelbagai guna di Rawang, oleh Y&G Corporation. Setiap blok townhouse dua tingkat menempatkan satu unit bawah dan satu unit atas, masing-masing dengan pintu masuk persendirian. Unit bawah dibuka ke teres atau taman persendirian, unit atas pula dilengkapi dek bumbung, dan setiap deretan rumah bersambung dengan taman linear serta laluan taman bebas kenderaan. Rumah hanya menghadap utara atau selatan, dengan courtyard untuk cahaya semula jadi dan pengudaraan silang, serta penebat rockwool pada bumbung supaya tingkat atas lebih sejuk.",
+      "Kindle Estate ialah kejiranan berpagar dan berpengawal sepenuhnya dengan 396 parkhome pelbagai guna di Rawang, oleh Y&G Corporation. Setiap blok townhouse dua tingkat menempatkan satu unit bawah dan satu unit atas, masing-masing dengan pintu masuk persendirian. Unit bawah dibuka ke teres atau taman persendirian, unit atas Jenis B pula dilengkapi dek bumbung, dan setiap deretan rumah bersambung dengan taman linear serta laluan taman bebas kenderaan. Rumah hanya menghadap utara atau selatan, dengan courtyard untuk cahaya semula jadi dan pengudaraan silang, serta penebat rockwool pada bumbung supaya tingkat atas lebih sejuk.",
     highlights: [
       "2 hingga 3 bilik tidur · 2 bilik air",
       "Keluasan binaan 886 hingga 1,260 sq ft, berserta teres, taman atau dek bumbung",
@@ -185,11 +185,11 @@ export const PROJECTS_MS: Record<string, ProjectText> = {
       "Taman courtyard",
       "Laluan taman The Patchwork",
       "Lorong belakang persendirian",
-      "Dek bumbung (unit atas)",
+      "Dek bumbung (unit atas Jenis B)",
     ],
     priceRangeLabel: "Julat harga permit",
     priceNote:
-      "Harga jualan minimum dan maksimum seperti yang dinyatakan dalam butiran permit iklan dan jualan di laman web pemaju (Jenis C dari RM435,680, Jenis B1 dari RM525,280, Jenis A1 hingga A6 sehingga RM631,680). Diskaun Bumiputera dan pakej semasa tidak dinyatakan; sahkan harga unit dengan perunding.",
+      "Harga jualan minimum dan maksimum seperti yang dinyatakan dalam butiran permit iklan dan jualan di laman web pemaju (Jenis C dari RM435,680, Jenis B1 dari RM525,280, Jenis A1, A2, A3, A4 dan A6 sehingga RM631,680). Diskaun Bumiputera dan pakej semasa tidak dinyatakan; sahkan harga unit dengan perunding.",
     priceSource: "kindle-estate.com.my, butiran permit (Permit Iklan & Jualan 30752-1/02-2029/0157(N)-(S))",
     bumiputraDiscount: "Tidak dinyatakan di laman web pemaju, sahkan dengan perunding",
     salesStatus: "Sedang dijual, status unit perlu disahkan dengan perunding",
@@ -350,7 +350,7 @@ export const SPEC_VALUES_MS: Record<string, string> = {
   "Green concrete": "Konkrit hijau",
   "Fully gated and guarded, 24/7 surveillance": "Berpagar dan berpengawal sepenuhnya, pemantauan 24/7",
   "Separate private entrance for each unit": "Pintu masuk persendirian bagi setiap unit",
-  "Multi-purpose rooftop deck (upper units)": "Dek bumbung pelbagai guna (unit atas)",
+  "Multi-purpose rooftop deck (Type B upper units)": "Dek bumbung pelbagai guna (unit atas Jenis B)",
 };
 
 export function captionMs(img: GalleryImage): GalleryImage {
@@ -409,7 +409,11 @@ const keText = (ids: string[]) =>
   Object.fromEntries(ids.map((id) => [id, { floorPlanNote: KE_MS, availabilityNote: KE_AVAIL_MS }]));
 
 const UNIT_TEXT_MS: Record<string, { floorPlanNote: string; availabilityNote?: string }> = {
-  ...keText(["ke-a1", "ke-b1", "ke-a2", "ke-a3", "ke-b2", "ke-b3", "ke-a4", "ke-b4", "ke-a5", "ke-a6", "ke-b6", "ke-c", "ke-d", "ke-e"]),
+  ...keText(["ke-a1", "ke-b1", "ke-a2", "ke-a3", "ke-b2", "ke-b3", "ke-a4", "ke-b4", "ke-a6", "ke-b6", "ke-c", "ke-d", "ke-e"]),
+  "ke-a5": {
+    floorPlanNote: KE_MS,
+    availabilityNote: "Jenis A5 tidak disenaraikan dalam butiran harga permit. Harga dan status unit perlu disahkan dengan perunding.",
+  },
   "ke-b5": {
     floorPlanNote: KE_MS,
     availabilityNote: "Jenis B5 tidak disenaraikan secara berasingan dalam butiran harga permit. Harga dan status unit perlu disahkan dengan perunding.",
@@ -562,15 +566,15 @@ const QA_MS: Record<string, [string, string][]> = {
     ],
     [
       "Apakah maksud unit bawah dan unit atas?",
-      "Setiap blok townhouse dua tingkat menempatkan dua rumah berasingan, masing-masing dengan pintu masuk persendirian. Unit bawah berada di tingkat bawah dengan teres atau taman persendirian dan akses terus ke taman linear. Unit atas berada di tingkat atas dengan tangga sendiri dan dek bumbung pelbagai guna. Jenis E pula ialah rumah dua tingkat penuh.",
+      "Setiap blok townhouse dua tingkat menempatkan dua rumah berasingan, masing-masing dengan pintu masuk persendirian. Unit bawah berada di tingkat bawah dengan teres atau taman persendirian dan akses terus ke taman linear. Unit atas berada di tingkat atas dengan tangga sendiri; unit atas Jenis B (B1 hingga B6) turut ada dek bumbung pelbagai guna, manakala Jenis D ada balkoni. Jenis E pula ialah rumah dua tingkat penuh.",
     ],
     [
       "Berapakah harga rumahnya?",
-      "Butiran permit menyenaraikan harga jualan RM435,680 hingga RM458,080 untuk Jenis C, RM525,280 hingga RM547,680 untuk Jenis B1, RM547,680 hingga RM631,680 untuk Jenis A1 hingga A6, RM558,000 hingga RM581,280 untuk Jenis B3, B4 dan B6, RM547,680 hingga RM570,080 untuk Jenis B2 dan D, serta RM603,680 hingga RM626,080 untuk Jenis E. Tanya Aqil untuk harga unit semasa dan pakej.",
+      "Butiran permit menyenaraikan harga jualan RM435,680 hingga RM458,080 untuk Jenis C, RM525,280 hingga RM547,680 untuk Jenis B1, RM547,680 hingga RM631,680 untuk Jenis A1, A2, A3, A4 dan A6, RM558,000 hingga RM581,280 untuk Jenis B3, B4 dan B6, RM547,680 hingga RM570,080 untuk Jenis B2 dan D, serta RM603,680 hingga RM626,080 untuk Jenis E. Tanya Aqil untuk harga unit semasa dan pakej.",
     ],
     [
       "Apakah saiznya dan berapa jumlah unit?",
-      "Sebanyak 396 unit. Keluasan binaan ialah 1,101 sq ft (Jenis A1 hingga A6, 174 unit), 1,134 sq ft (Jenis B1, 138 unit), 1,220 sq ft (Jenis B2, 20 unit), 1,225 sq ft (Jenis B3, B4 dan B6, 16 unit), 886 sq ft (Jenis C, 12 unit), 1,223 sq ft (Jenis D, 18 unit) dan 1,260 sq ft (Jenis E, 18 unit), di atas lot 24' x 90', 24' x 76' dan 32' x 76'.",
+      "Sebanyak 396 unit. Keluasan binaan ialah 1,101 sq ft (Jenis A1, A2, A3, A4 dan A6, 174 unit), 1,134 sq ft (Jenis B1, 138 unit), 1,220 sq ft (Jenis B2, 20 unit), 1,225 sq ft (Jenis B3, B4 dan B6, 16 unit), 886 sq ft (Jenis C, 12 unit), 1,223 sq ft (Jenis D, 18 unit) dan 1,260 sq ft (Jenis E, 18 unit), di atas lot 24' x 90', 24' x 76' dan 32' x 76'.",
     ],
     [
       "Apakah jenis pegangan tanah dan bilakah jangkaan siapnya?",

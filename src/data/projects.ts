@@ -523,13 +523,13 @@ export const projects: Project[] = [
     productLabel: "2 Storey Townhouse · 24' x 76' to 44' x 90'",
     propertyType: "2 Storey Townhouse (multi-functional parkhomes)",
     category: "Landed",
-    township: "Tasik Puteri",
+    township: "Kindle Estate",
     location: "Rawang",
     state: "Selangor",
     tagline: "Where life flourishes.",
     lifestyle: "A gated townhouse neighbourhood of linear parks, courtyards and rooftop decks, from RM435,680.",
     description:
-      "Kindle Estate is a fully gated and guarded neighbourhood of 396 multi-functional parkhomes in Rawang, by Y&G Corporation. Each two storey townhouse block holds a lower unit and an upper unit, each with its own private entrance. Lower units open onto a terrace or private garden, upper units are crowned with a rooftop deck, and every row connects to linear parks and traffic-free park connectors. Homes face only north or south, with courtyards for daylight and cross ventilation and rockwool roof insulation to keep the upper floor cooler.",
+      "Kindle Estate is a fully gated and guarded neighbourhood of 396 multi-functional parkhomes in Rawang, by Y&G Corporation. Each two storey townhouse block holds a lower unit and an upper unit, each with its own private entrance. Lower units open onto a terrace or private garden, upper Type B units are crowned with a rooftop deck, and every row connects to linear parks and traffic-free park connectors. Homes face only north or south, with courtyards for daylight and cross ventilation and rockwool roof insulation to keep the upper floor cooler.",
     highlights: [
       "2 to 3 bedrooms · 2 bathrooms",
       "Built up 886 to 1,260 sq ft, plus terrace, garden or rooftop",
@@ -544,7 +544,7 @@ export const projects: Project[] = [
       "Courtyard gardens",
       "The Patchwork garden pathways",
       "Private back lanes",
-      "Rooftop decks (upper units)",
+      "Rooftop decks (Type B upper units)",
     ],
     // Owner's own photos from the sales gallery and show units (Google Drive "Kindle Estate Content", 17 Dec 2026).
     heroImage: { url: KE.townhouseLandscape, caption: "Townhouse row with landscaped frontage", label: "Actual photograph" },
@@ -579,7 +579,7 @@ export const projects: Project[] = [
     showPrice: true,
     priceRangeLabel: "Permit price range",
     priceNote:
-      "Minimum and maximum selling prices as stated in the advertisement and sales permit details on the developer's website (Type C from RM435,680, Type B1 from RM525,280, Types A1 to A6 up to RM631,680). Bumiputera discount and current packages are not stated there; confirm the unit price with the consultant.",
+      "Minimum and maximum selling prices as stated in the advertisement and sales permit details on the developer's website (Type C from RM435,680, Type B1 from RM525,280, Types A1, A2, A3, A4 and A6 up to RM631,680). Bumiputera discount and current packages are not stated there; confirm the unit price with the consultant.",
     priceSource: "kindle-estate.com.my, permit details (Advertisement & Sales Permit 30752-1/02-2029/0157(N)-(S))",
     priceLastVerified: "2026-12-17",
     bumiputraDiscount: "Not stated on the developer's website, confirm with the consultant",
@@ -613,7 +613,7 @@ export const projects: Project[] = [
       { group: "Sustainability", item: "Concrete", value: "Green concrete" },
       { group: "External", item: "Security", value: "Fully gated and guarded, 24/7 surveillance" },
       { group: "External", item: "Entrances", value: "Separate private entrance for each unit" },
-      { group: "External", item: "Rooftop", value: "Multi-purpose rooftop deck (upper units)" },
+      { group: "External", item: "Rooftop", value: "Multi-purpose rooftop deck (Type B upper units)" },
     ],
     disclaimer:
       "Photographs on this page were taken by Aqil at the Kindle Estate sales gallery and show units; show unit furnishing, décor and landscaping are for display and are not included in the sale. Floor plans are the developer's, linked from kindle-estate.com.my. Information may change and is not a representation by the developer; refer to the sale and purchase agreement. Iklan ini telah diluluskan oleh Jabatan Perumahan Negara; maklumat pemajuan boleh disemak di portal teduh.kpkt.gov.my.",
