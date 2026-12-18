@@ -214,7 +214,6 @@ export const CAPTIONS_MS: Record<string, string> = {
   "Terrace home at dusk": "Rumah teres waktu senja",
   "Garden homes with driveways, at dusk": "Garden home dengan laluan kereta, waktu senja",
   "Garden home facade at sunset": "Fasad garden home waktu senja",
-  "Terrace row at sunset": "Barisan rumah teres waktu senja",
   "Playground and park walkway at dusk": "Taman permainan dan laluan taman waktu senja",
   "Event lawn and hall at sunset": "Laman acara dan dewan waktu senja",
   "Clubhouse and pool at dusk": "Kelab dan kolam renang waktu senja",

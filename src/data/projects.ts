@@ -179,7 +179,6 @@ const ILLUSTRATION = {
 const WG_OWNER = {
   gardenHomesPair: { url: "/projects/wellington-garden/garden-homes-cover.webp", caption: "Garden homes with driveways, at dusk", label: "Illustration", set: "exterior" },
   gardenHomeDusk: { url: "/projects/wellington-garden/garden-home-dusk.webp", caption: "Garden home facade at sunset", label: "Illustration", set: "exterior" },
-  terraceRow: { url: "/projects/wellington-garden/terrace-row-dusk.webp", caption: "Terrace row at sunset", label: "Illustration", set: "exterior" },
   playground: { url: "/projects/eco-grandeur/playground-park.webp", caption: "Playground and park walkway at dusk", label: "Illustration", set: "facilities" },
   eventLawn: { url: "/projects/eco-grandeur/event-lawn-hall.webp", caption: "Event lawn and hall at sunset", label: "Illustration", set: "facilities" },
 } satisfies Record<string, GalleryImage>;
@@ -258,10 +257,10 @@ export const projects: Project[] = [
     ],
     facilities: WELLINGTON_FACILITIES,
     heroImage: { url: IMAGES.wellingtonTerrace, caption: "Terrace Homes, Types T2 & T5", label: "Artist's impression" },
-    cardImage: { url: WG_OWNER.terraceRow.url, caption: WG_OWNER.terraceRow.caption, label: "Illustration" },
+    cardImage: { url: "/projects/wellington-garden/terrace-cover.webp", caption: "Terrace home at dusk", label: "Illustration" },
     gallery: [
       { url: IMAGES.wellingtonTerrace, caption: "Terrace Homes, Types T2 & T5", label: "Artist's impression", set: "exterior" },
-      WG_OWNER.terraceRow,
+      ILLUSTRATION.terraceFacade,
       ILLUSTRATION.living,
       ILLUSTRATION.dining,
       ILLUSTRATION.bedroom,
