@@ -173,6 +173,18 @@ const ILLUSTRATION = {
 } satisfies Record<string, GalleryImage>;
 
 /**
+ * Owner-supplied Wellington Garden house and Eco Grandeur landscape images (18 Dec 2026).
+ * They replace the earlier styled facades; still owner illustrations, so labelled "Illustration".
+ */
+const WG_OWNER = {
+  gardenHomesPair: { url: "/projects/wellington-garden/garden-homes-cover.webp", caption: "Garden homes with driveways, at dusk", label: "Illustration", set: "exterior" },
+  gardenHomeDusk: { url: "/projects/wellington-garden/garden-home-dusk.webp", caption: "Garden home facade at sunset", label: "Illustration", set: "exterior" },
+  terraceRow: { url: "/projects/wellington-garden/terrace-row-dusk.webp", caption: "Terrace row at sunset", label: "Illustration", set: "exterior" },
+  playground: { url: "/projects/eco-grandeur/playground-park.webp", caption: "Playground and park walkway at dusk", label: "Illustration", set: "facilities" },
+  eventLawn: { url: "/projects/eco-grandeur/event-lawn-hall.webp", caption: "Event lawn and hall at sunset", label: "Illustration", set: "facilities" },
+} satisfies Record<string, GalleryImage>;
+
+/**
  * Official virtual tours on EcoWorld's Eco Grandeur site (Wellington Garden VR page),
  * checked 11 Dec 2026. Linked, never copied: the photos stay on the developer's site.
  */
@@ -246,10 +258,10 @@ export const projects: Project[] = [
     ],
     facilities: WELLINGTON_FACILITIES,
     heroImage: { url: IMAGES.wellingtonTerrace, caption: "Terrace Homes, Types T2 & T5", label: "Artist's impression" },
-    cardImage: { url: "/projects/wellington-garden/terrace-cover.webp", caption: "Terrace home at dusk", label: "Illustration" },
+    cardImage: { url: WG_OWNER.terraceRow.url, caption: WG_OWNER.terraceRow.caption, label: "Illustration" },
     gallery: [
       { url: IMAGES.wellingtonTerrace, caption: "Terrace Homes, Types T2 & T5", label: "Artist's impression", set: "exterior" },
-      ILLUSTRATION.terraceFacade,
+      WG_OWNER.terraceRow,
       ILLUSTRATION.living,
       ILLUSTRATION.dining,
       ILLUSTRATION.bedroom,
@@ -257,6 +269,8 @@ export const projects: Project[] = [
       ILLUSTRATION.gazeboSunset,
       ILLUSTRATION.lakesideWalk,
       ILLUSTRATION.gatedEntrance,
+      WG_OWNER.playground,
+      WG_OWNER.eventLawn,
     ],
     virtualTours: [WG_TOUR.showUnit, WG_TOUR.t2, WG_TOUR.t3],
     lotSize: "18' x 65'",
@@ -320,9 +334,11 @@ export const projects: Project[] = [
     ],
     facilities: WELLINGTON_FACILITIES,
     heroImage: { url: IMAGES.wellingtonSemiD, caption: "Garden Home 24' x 55' (semi detached)", label: "Artist's impression" },
+    cardImage: { url: WG_OWNER.gardenHomesPair.url, caption: WG_OWNER.gardenHomesPair.caption, label: "Illustration" },
     gallery: [
       { url: IMAGES.wellingtonSemiD, caption: "Garden Home 24' x 55' (semi detached)", label: "Artist's impression", set: "exterior" },
-      ILLUSTRATION.gardenHomeFacade,
+      WG_OWNER.gardenHomesPair,
+      WG_OWNER.gardenHomeDusk,
       ILLUSTRATION.living,
       ILLUSTRATION.dining,
       ILLUSTRATION.bedroom,
@@ -330,6 +346,8 @@ export const projects: Project[] = [
       ILLUSTRATION.gazeboSunset,
       ILLUSTRATION.lakesideWalk,
       ILLUSTRATION.gatedEntrance,
+      WG_OWNER.playground,
+      WG_OWNER.eventLawn,
     ],
     virtualTours: [WG_TOUR.showUnit, WG_TOUR.moveInEasy, WG_TOUR.g3, WG_TOUR.g4],
     lotSize: "24' x 55'",
