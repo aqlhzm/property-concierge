@@ -42,12 +42,13 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-MY" className="h-full">
+    <html lang="en-MY" className="h-full" suppressHydrationWarning>
       <head>
-        {/* Bahasa Melayu pages live under /ms: set the document language before first paint */}
+        {/* Bahasa Melayu pages live under /ms: set the document language before first paint.
+            Android also gets lighter visual effects from the start (see [data-lite] in globals.css) */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `if(/^\\/ms(\\/|$)/.test(location.pathname))document.documentElement.lang="ms-MY"`,
+            __html: `if(/^\\/ms(\\/|$)/.test(location.pathname))document.documentElement.lang="ms-MY";if(/Android/i.test(navigator.userAgent))document.documentElement.dataset.lite=""`,
           }}
         />
       </head>
