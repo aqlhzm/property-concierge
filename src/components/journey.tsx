@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { lp } from "@/i18n/config";
 import { useLang, useT } from "@/i18n/client";
-import { FRAME_STEPS } from "./journey-motion";
+import { createFilm, type FilmTier, type Light } from "./journey-film";
+import { PACE, PHONE_FRAMES } from "./journey-motion";
 
 export type JourneyStep = { n: string; title: string; body: string; online: boolean };
 
@@ -48,65 +49,48 @@ const range = (f: number, a: number, b: number) => clamp01((f - a) / (b - a));
 const BRAKE = 0.8;
 const glide = (t: number) => (t < BRAKE ? t : t - (t - BRAKE) ** 2 / (2 * (1 - BRAKE))) / ((1 + BRAKE) / 2);
 
-/** The drive itself: frames rendered offline in Blender (Cycles), scrubbed by the scroll */
-const DRIVE = {
-  count: FRAME_STEPS.length + 1,
-  /** Portrait crop for phones, landscape crop for wider screens, both cut from the same 1440px render */
-  src: (tier: "p" | "l", i: number) => `/journey/drive/${tier}/${String(i).padStart(3, "0")}.webp`,
-};
+/** The film: frames rendered offline in Blender (Cycles), all cut from the same 1440px renders */
+const LAST = PACE.length - 1;
+const LANDSCAPE: FilmTier = { dir: "/journey/drive/l", frames: PACE.map((_, i) => i), grid: [48, 27], keep: 9, requests: 6 };
+const PORTRAIT: FilmTier = { dir: "/journey/drive/p", frames: PHONE_FRAMES, grid: [27, 48], keep: 7, requests: 6 };
+/** Android phones range widely in power: smaller frames, quicker to decode */
+const PORTRAIT_LITE: FilmTier = { ...PORTRAIT, dir: "/journey/drive/s", motionDir: PORTRAIT.dir, keep: 6, requests: 4 };
 
-/** Load order: a coarse pass first so the whole drive is scrubbable early, then the gaps fill in */
-function loadOrder(n: number) {
-  const seen = new Set<number>();
-  const out: number[] = [];
-  for (const step of [16, 8, 4, 2, 1]) {
-    for (let i = 0; i < n; i += step) seen.add(i);
-    seen.add(n - 1);
-    for (const i of seen) if (!out.includes(i)) out.push(i);
+/** The frame (with a fraction) that is due at share g of the film */
+function frameAt(g: number) {
+  let lo = 0;
+  let hi = LAST;
+  while (hi - lo > 1) {
+    const mid = (lo + hi) >> 1;
+    if (PACE[mid] <= g) lo = mid;
+    else hi = mid;
   }
-  return out;
+  return lo + clamp01((g - PACE[lo]) / (PACE[hi] - PACE[lo]));
 }
-
-/** Decoded frames kept in memory either side of the current one. The rest stay compressed, so phones don't run out. */
-const KEEP = 14;
-/** A few frames, and the last one, stay decoded for good: something to show at once after a big jump */
-const anchored = (i: number) => i % 24 === 0 || i === DRIVE.count - 1;
 
 /** Specks of light in the air, in a box in front of the camera: pollen in the sunset, fireflies by the time you are home */
 type Mote = { x: number; y: number; z: number; r: number; seed: number };
 const makeMotes = (n: number): Mote[] =>
   Array.from({ length: n }, () => ({ x: Math.random() * 2 - 1, y: Math.random() * 2 - 1, z: Math.random(), r: 0.5 + Math.random(), seed: Math.random() * 100 }));
 
-function glowSprite(rgb: string) {
-  const c = document.createElement("canvas");
-  c.width = c.height = 64;
-  const g = c.getContext("2d")!;
-  const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-  grad.addColorStop(0, `rgba(${rgb},1)`);
-  grad.addColorStop(0.16, `rgba(${rgb},0.75)`);
-  grad.addColorStop(0.42, `rgba(${rgb},0.16)`);
-  grad.addColorStop(1, `rgba(${rgb},0)`);
-  g.fillStyle = grad;
-  g.fillRect(0, 0, 64, 64);
-  return c;
-}
+const GOLD: Light["rgb"] = [1, 0.84, 0.55];
+const FIREFLY: Light["rgb"] = [0.89, 1, 0.59];
+const LAMPLIGHT: Light["rgb"] = [1, 0.8, 0.5];
 
 /**
  * The concierge journey as a short animated film: the reader's scroll follows a little red car through the
  * Wellington Garden gate at sunset, up over the hedge garden, past the clubhouse and playground, and down to the
  * front of a semi-D as its lamps come on, where the scene hands over to the real photo of the home. Each step of
  * the journey takes its turn along the way. The film is a sequence of frames rendered offline in Blender
- * (scripts/journey-blender), drawn to a canvas by scroll; between two frames the picture is carried along by the
- * measured camera movement, so slow scrolling glides instead of stepping. Specks of light, a slight camera sway
- * and a lean towards the pointer keep it alive when the scroll rests.
+ * (scripts/journey-blender) and drawn by journey-film.ts, which also rebuilds the moments between frames. Specks of
+ * light, a slight camera sway and a lean towards the pointer keep it alive when the scroll rests.
  * Native scrolling (the page is never hijacked). Frames load only when the section comes near, coarse first.
  * With reduced motion or data saver, a still layout shows instead.
  */
 export function Journey({ steps }: { steps: JourneyStep[] }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const motesRef = useRef<HTMLCanvasElement>(null);
-  const house = useRef<HTMLDivElement>(null);
+  const segRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const meterRef = useRef<HTMLSpanElement>(null);
   const phaseRef = useRef<HTMLSpanElement>(null);
   const [mode, setMode] = useState<"film" | "still">("film");
@@ -127,8 +111,19 @@ export function Journey({ steps }: { steps: JourneyStep[] }) {
     }
     const wrap = wrapRef.current;
     const canvas = canvasRef.current;
-    const motesCanvas = motesRef.current;
-    if (!wrap || !canvas || !motesCanvas) return;
+    if (!wrap || !canvas) return;
+    const stage = wrap.firstElementChild as HTMLElement;
+    let vw = Math.max(1, stage.clientWidth);
+    let vh = Math.max(1, stage.clientHeight);
+    const lite = "lite" in document.documentElement.dataset;
+    const upright = vw / vh < 1;
+    const film = createFilm(canvas, !upright ? LANDSCAPE : lite ? PORTRAIT_LITE : PORTRAIT, HOUSE.src, () => setReady(true));
+    if (!film) {
+      setMode("still");
+      return;
+    }
+    const onLost = () => setMode("still");
+    canvas.addEventListener("webglcontextlost", onLost);
 
     let raf = 0;
     let last = 0;
@@ -137,89 +132,28 @@ export function Journey({ steps }: { steps: JourneyStep[] }) {
     let placed = false;
     let lastStep = -1;
     let lastDone = false;
-    let disposed = false;
-    let loading = false;
-    const stage = wrap.firstElementChild as HTMLElement;
-    const ctx = canvas.getContext("2d", { alpha: false });
-    const mctx = motesCanvas.getContext("2d");
-    const tier: "p" | "l" = stage.clientWidth / Math.max(1, stage.clientHeight) < 1 ? "p" : "l";
+    /** 0 while the film moves, easing to 1 at rest: the picture then settles on a whole frame */
+    let rest = 0;
+    let odd = false;
+    /** Running average of the time between ticks; a device that can't keep up gets a smaller canvas */
+    let pace = 1 / 60;
+    let sharpness = Math.min(window.devicePixelRatio || 1, lite ? 1.5 : 2);
+    const tierFrames = upright ? PHONE_FRAMES : LANDSCAPE.frames;
     /** The crop's size as shares of the square render it was cut from */
-    const crop = tier === "p" ? { w: 9 / 16, h: 1 } : { w: 1, h: 9 / 16 };
+    const crop = upright ? { w: 9 / 16, h: 1 } : { w: 1, h: 9 / 16 };
 
-    let vw = 1;
-    let vh = 1;
     const size = () => {
-      vw = stage.clientWidth;
-      vh = stage.clientHeight;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(vw * dpr);
-      canvas.height = Math.round(vh * dpr);
-      motesCanvas.width = vw;
-      motesCanvas.height = vh;
+      vw = Math.max(1, stage.clientWidth);
+      vh = Math.max(1, stage.clientHeight);
+      const w = Math.round(vw * sharpness);
+      const h = Math.round(vh * sharpness);
+      if (canvas.width === w && canvas.height === h) return;
+      canvas.width = w;
+      canvas.height = h;
     };
     size();
     const ro = new ResizeObserver(size);
     ro.observe(stage);
-
-    // Frames: compressed files as they arrive, and a moving window of decoded ones
-    const blobs: (Blob | null)[] = Array(DRIVE.count).fill(null);
-    const bitmaps = new Map<number, ImageBitmap>();
-    const decoding = new Set<number>();
-    const decode = (i: number) => {
-      const blob = blobs[i];
-      if (!blob || bitmaps.has(i) || decoding.has(i)) return;
-      decoding.add(i);
-      createImageBitmap(blob)
-        .then((b) => {
-          if (disposed) return b.close();
-          bitmaps.set(i, b);
-          if (i === 0) setReady(true);
-        })
-        .catch(() => {
-          blobs[i] = null;
-        })
-        .finally(() => decoding.delete(i));
-    };
-    /** Decode around frame c, nearest first and further ahead in the direction of travel; let go of the rest */
-    const keepAround = (c: number, dir: number) => {
-      for (let d = 0; d <= KEEP && decoding.size < 4; d++) {
-        if (c + d * dir >= 0 && c + d * dir < DRIVE.count) decode(c + d * dir);
-        if (d <= KEEP / 2 && decoding.size < 4 && c - d * dir >= 0 && c - d * dir < DRIVE.count) decode(c - d * dir);
-      }
-      for (const [i, b] of bitmaps) {
-        if (!anchored(i) && Math.abs(i - c) > KEEP + 4) {
-          b.close();
-          bitmaps.delete(i);
-        }
-      }
-    };
-    /** Decoded frame nearest to x, or -1 */
-    const nearest = (x: number) => {
-      let best = -1;
-      for (const i of bitmaps.keys()) if (best < 0 || Math.abs(i - x) < Math.abs(best - x)) best = i;
-      return best;
-    };
-
-    const load = () => {
-      if (loading) return;
-      loading = true;
-      const order = loadOrder(DRIVE.count);
-      let next = 0;
-      // A few requests at a time; the first frame reveals the canvas
-      const pull = () => {
-        if (disposed || next >= order.length) return;
-        const i = order[next++];
-        fetch(DRIVE.src(tier, i))
-          .then((r) => (r.ok ? r.blob() : null))
-          .then((blob) => {
-            blobs[i] = blob;
-            if (blob && anchored(i)) decode(i);
-          })
-          .catch(() => {})
-          .finally(pull);
-      };
-      for (let c = 0; c < 6; c++) pull();
-    };
 
     // The lean: towards the pointer, or with the phone's tilt where the browser shares it
     const lean = { x: 0, y: 0, tx: 0, ty: 0 };
@@ -259,38 +193,12 @@ export function Journey({ steps }: { steps: JourneyStep[] }) {
       const ey = ((1 - crop.h) / 2) * side;
       x = Math.min(-ex, Math.max(vw + ex - side, x));
       y = Math.min(-ey, Math.max(vh + ey - side, y));
-      return { side, x, y };
+      return { side, x, y, film: { x: x + ex, y: y + ey, w: side * crop.w, h: side * crop.h } };
     };
 
-    /** Draw position x (a fractional frame index): the nearest frame, sharp and whole, carried the rest of the way by
-     * the camera movement measured between it and its neighbour. Frames are never blended (that shows as ghosting). */
-    const draw = (x: number, v: { side: number; x: number; y: number }) => {
-      const i = nearest(x);
-      if (!ctx || i < 0) return;
-      const off = Math.min(0.75, Math.max(-0.75, x - i));
-      const [z, mx, my] = FRAME_STEPS[off >= 0 ? Math.min(i, DRIVE.count - 2) : Math.max(0, i - 1)];
-      const k = canvas.width / vw;
-      const side = v.side * (1 + (z - 1) * off);
-      const w = side * crop.w;
-      const h = side * crop.h;
-      // Zoom about the render's centre, then shift; the picture still has to cover the stage
-      const cx = v.x + v.side / 2 + mx * off * v.side;
-      const cy = v.y + v.side / 2 + my * off * v.side;
-      ctx.imageSmoothingQuality = "high";
-      const grow = Math.max(1, vw / w, vh / h);
-      const dw = w * grow;
-      const dh = h * grow;
-      ctx.drawImage(bitmaps.get(i)!, Math.min(0, Math.max(vw - dw, cx - dw / 2)) * k, Math.min(0, Math.max(vh - dh, cy - dh / 2)) * k, dw * k, dh * k);
-    };
-
-    const motes = makeMotes(vw < 768 ? 26 : 46);
-    const gold = glowSprite("255,214,140");
-    const firefly = glowSprite("226,255,150");
+    const motes = makeMotes(lite ? 18 : vw < 768 ? 26 : 46);
     /** The specks drift on their own and stream past with the camera, so the scroll is felt in the air */
-    const drawMotes = (f: number, dt: number, now: number) => {
-      if (!mctx) return;
-      mctx.clearRect(0, 0, vw, vh);
-      mctx.globalCompositeOperation = "lighter";
+    const addMotes = (out: Light[], f: number, dt: number, now: number) => {
       const night = smooth(range(f, 0.55, 0.85));
       const s = now / 1000;
       for (const m of motes) {
@@ -307,36 +215,44 @@ export function Journey({ steps }: { steps: JourneyStep[] }) {
         // Fade in far away and out right by the lens; fireflies blink, pollen only shimmers
         const near = Math.min(1, (1 - m.z) * 6) * Math.min(1, (m.z - 0.04) * 8);
         const pulse = Math.sin(s * (0.8 + m.r * 0.7) + m.seed);
-        const day = (0.4 + 0.18 * pulse) * (1 - night);
-        const dark = Math.max(0, pulse) ** 2 * 0.85 * night;
-        if (day > 0.01) {
-          mctx.globalAlpha = day * near;
-          mctx.drawImage(gold, x - r, y - r, r * 2, r * 2);
-        }
-        if (dark > 0.01) {
-          mctx.globalAlpha = dark * near;
-          mctx.drawImage(firefly, x - r * 1.3, y - r * 1.3, r * 2.6, r * 2.6);
-        }
+        const day = (0.4 + 0.18 * pulse) * (1 - night) * near;
+        const dark = Math.max(0, pulse) ** 2 * 0.85 * night * near;
+        if (day > 0.01) out.push({ x, y, r, rgb: GOLD, a: day, tight: 3 });
+        if (dark > 0.01) out.push({ x, y, r: r * 1.3, rgb: FIREFLY, a: dark, tight: 3 });
       }
-      mctx.globalAlpha = 1;
+    };
+
+    /** The progress bar and the distance, written only when they change */
+    const written = new Map<HTMLElement, string>();
+    const write = (el: HTMLElement | null, value: string, set: (el: HTMLElement, v: string) => void) => {
+      if (!el || written.get(el) === value) return;
+      written.set(el, value);
+      set(el, value);
+    };
+    const setText = (el: HTMLElement, v: string) => {
+      el.textContent = v;
+    };
+    const setFill = (el: HTMLElement, v: string) => {
+      el.style.transform = `scaleX(${v})`;
     };
 
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
-      const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
+      const gap = last ? (now - last) / 1000 : 1 / 60;
+      const dt = Math.min(0.05, gap);
       last = now;
       const r = wrap.getBoundingClientRect();
-      const scrollable = r.height - window.innerHeight;
+      const scrollable = r.height - vh;
       const p = scrollable > 0 ? clamp01(-r.top / scrollable) : 0;
       const target = Math.min(1, p / FILM_SHARE);
       // The camera has weight: a spring without bounce picks up and lets go smoothly, at any refresh rate
       if (placed) {
         const w = 9;
-        const gap = shown - target;
-        const pull = (speed + w * gap) * dt;
+        const behind = shown - target;
+        const pull = (speed + w * behind) * dt;
         const e = Math.exp(-w * dt);
         speed = (speed - w * pull) * e;
-        shown = target + (gap + pull) * e;
+        shown = target + (behind + pull) * e;
       } else {
         placed = true;
         shown = target;
@@ -346,31 +262,50 @@ export function Journey({ steps }: { steps: JourneyStep[] }) {
         speed = 0;
       }
       const f = clamp01(shown);
-      const film = glide(range(f, 0, FILM_END));
-      const at = film * (DRIVE.count - 1);
-      keepAround(Math.round(at), speed < 0 ? -1 : 1);
+      const g = glide(range(f, 0, FILM_END));
+
+      // Which frame is due, and how far along to the next one kept
+      const due = frameAt(g);
+      let k = Math.min(tierFrames.length - 1, Math.floor((due / LAST) * (tierFrames.length - 1)));
+      while (k > 0 && tierFrames[k] > due) k--;
+      while (k < tierFrames.length - 2 && tierFrames[k + 1] <= due) k++;
+      const between = k < tierFrames.length - 1 ? clamp01((due - tierFrames[k]) / (tierFrames[k + 1] - tierFrames[k])) : 0;
+      film.prepare(between > 0.5 ? k + 1 : k, speed < 0 ? -1 : 1);
       if (r.top > vh || r.bottom < 0) return;
 
-      wrap.style.setProperty("--f", f.toFixed(4));
+      // Resting, Android draws every other tick: only the slow drift is left to see
+      const still = Math.abs(speed) < 0.004;
+      odd = !odd;
+      if (lite && still && rest > 0.99 && odd) return;
+      if (!still && gap < 0.2) {
+        pace += (gap - pace) * 0.03;
+        if (pace > 1 / 42 && sharpness > 0.65) {
+          sharpness = Math.max(0.65, sharpness * 0.8);
+          pace = 1 / 60;
+          size();
+        }
+      }
+      rest = still ? Math.min(1, rest + dt * 2.2) : Math.max(0, rest - dt * 5);
+      const t = lerp(between, Math.round(between), smooth(rest));
+
       const ease = 1 - Math.exp(-dt * 3.5);
       lean.x += (lean.tx - lean.x) * ease;
       lean.y += (lean.ty - lean.y) * ease;
 
       // Arrival: the photo of the home takes over from the last frame, while both push in towards the door
       const v = view(easeInOut(range(f, FILM_END - 0.03, 1)), now);
-      const a = smooth(range(f, ARRIVE_FROM, ARRIVE_TO));
-      if (a < 1) draw(at, v);
-      if (house.current) {
-        house.current.style.opacity = a.toFixed(3);
-        if (a > 0) house.current.style.transform = `translate3d(${v.x.toFixed(2)}px, ${v.y.toFixed(2)}px, 0) scale(${(v.side / HOUSE.w).toFixed(5)})`;
-      }
-      drawMotes(f, dt, now);
+      const lights: Light[] = [];
+      LAMPS.forEach(([x, y, w], i) => {
+        const a = clamp01((f - 0.9 - i * 0.006) * 24);
+        if (a > 0) lights.push({ x: v.x + (x / 100) * v.side, y: v.y + (y / 100) * v.side, r: (w / 200) * 0.8 * v.side, rgb: LAMPLIGHT, a: a * 0.8, tight: 2.1 });
+      });
+      addMotes(lights, f, dt, now);
+      film.draw(k, t, v.film, { x: v.x, y: v.y, w: v.side, h: v.side, alpha: smooth(range(f, ARRIVE_FROM, ARRIVE_TO)) }, lights, { w: vw, h: vh });
 
-      // Readout: distance to the door and where you are
-      const m = String(Math.round((1 - film) * 180));
-      if (meterRef.current && meterRef.current.textContent !== m) meterRef.current.textContent = m;
-      const phase = phases[film < 0.24 ? 0 : film < 0.6 ? 1 : film < 0.82 ? 2 : 3];
-      if (phaseRef.current && phaseRef.current.textContent !== phase) phaseRef.current.textContent = phase;
+      // Readout: distance to the door, where you are, and the progress bar
+      write(meterRef.current, String(Math.round((1 - g) * 180)), setText);
+      write(phaseRef.current, phases[due < 0.24 * LAST ? 0 : due < 0.6 * LAST ? 1 : due < 0.82 * LAST ? 2 : 3], setText);
+      segRefs.current.forEach((el, i) => write(el, clamp01(f * total - i).toFixed(3), setFill));
 
       const step = Math.min(total - 1, Math.floor(f * total));
       if (step !== lastStep) {
@@ -389,7 +324,7 @@ export function Journey({ steps }: { steps: JourneyStep[] }) {
       ([e]) => {
         cancelAnimationFrame(raf);
         if (e.isIntersecting) {
-          load();
+          film.load();
           last = 0;
           raf = requestAnimationFrame(tick);
         }
@@ -398,14 +333,13 @@ export function Journey({ steps }: { steps: JourneyStep[] }) {
     );
     io.observe(wrap);
     return () => {
-      disposed = true;
       io.disconnect();
       ro.disconnect();
       window.removeEventListener("pointermove", onPointer);
       window.removeEventListener("deviceorientation", onTilt);
       cancelAnimationFrame(raf);
-      for (const b of bitmaps.values()) b.close();
-      bitmaps.clear();
+      canvas.removeEventListener("webglcontextlost", onLost);
+      film.dispose();
     };
   }, [total, phases]);
 
@@ -425,21 +359,9 @@ export function Journey({ steps }: { steps: JourneyStep[] }) {
   return (
     <div ref={wrapRef} className="journey-film relative" style={{ height: `${(total + 1) * 90}svh` }}>
       <div className="sticky top-0 h-[100svh] overflow-hidden">
-        {/* Scene: the 3D drive, and the photo of the home it arrives at */}
+        {/* Scene: the 3D film, and the photo of the home it arrives at */}
         <div aria-hidden className="drive-scene absolute inset-0">
           <canvas ref={canvasRef} className={`drive-canvas absolute inset-0 size-full ${ready ? "is-ready" : ""}`} />
-          <div ref={house} className="drive-layer drive-house" style={{ width: HOUSE.w, height: HOUSE.h, opacity: 0 }}>
-            {/* eslint-disable-next-line @next/next/no-img-element -- transformed at natural size; next/image would resize it */}
-            <img src={HOUSE.src} alt="" width={HOUSE.w} height={HOUSE.h} loading="lazy" decoding="async" draggable={false} />
-            {LAMPS.map(([x, y, size], i) => (
-              <span
-                key={i}
-                className="drive-lamp"
-                style={{ left: `${x}%`, top: `${y}%`, width: `${size}%`, ["--i" as string]: i }}
-              />
-            ))}
-          </div>
-          <canvas ref={motesRef} className="absolute inset-0 size-full" />
         </div>
 
         {/* Legibility. Phones: the copy sits low, so the bottom darkens. Desktop: the left darkens. */}
@@ -452,15 +374,18 @@ export function Journey({ steps }: { steps: JourneyStep[] }) {
         {/* Readout: where you are and how far to the door */}
         <div className="pointer-events-none absolute inset-x-0 top-[calc(64px+var(--safe-top))] px-4 sm:px-8 md:top-[96px]">
           <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
-            <div aria-hidden className="film-hud inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/35 px-3 py-1.5 text-[11px] font-medium tracking-[0.08em] text-white/90 uppercase backdrop-blur-md md:text-[12px]">
+            <div aria-hidden className="film-hud inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/50 px-3 py-1.5 text-[11px] font-medium tracking-[0.08em] text-white/90 uppercase md:text-[12px]">
               <span className="film-hud-dot size-1.5 rounded-full" />
               <span ref={phaseRef}>{phases[0]}</span>
               <span className="text-white/35">·</span>
               <span className="tabular">
-                <span ref={meterRef}>180</span> m
+                <span ref={meterRef} className="inline-block min-w-[1.9em] text-right">
+                  180
+                </span>{" "}
+                m
               </span>
             </div>
-            <span className="rounded-full bg-black/35 px-2.5 py-1 text-[10.5px] text-white/70 backdrop-blur-md">{t.journey.illustration}</span>
+            <span className="rounded-full bg-black/50 px-2.5 py-1 text-[10.5px] text-white/75">{t.journey.illustration}</span>
           </div>
         </div>
 
@@ -515,7 +440,12 @@ export function Journey({ steps }: { steps: JourneyStep[] }) {
                       className="block w-full py-3"
                     >
                       <span className="block h-[3px] overflow-hidden rounded-full bg-white/15">
-                        <span className="film-seg block h-full rounded-full" style={{ ["--i" as string]: i }} />
+                        <span
+                          ref={(el) => {
+                            segRefs.current[i] = el;
+                          }}
+                          className="film-seg block h-full rounded-full"
+                        />
                       </span>
                     </button>
                   </li>
@@ -527,7 +457,7 @@ export function Journey({ steps }: { steps: JourneyStep[] }) {
               type="button"
               onClick={() => goTo(next ? active + 1 : total)}
               tabIndex={done ? -1 : 0}
-              className="film-next group hidden min-h-11 shrink-0 items-center gap-2 rounded-full border border-white/12 bg-black/30 py-1.5 pr-3 pl-3.5 text-left text-[13px] backdrop-blur-md md:flex"
+              className="film-next group hidden min-h-11 shrink-0 items-center gap-2 rounded-full border border-white/12 bg-black/50 py-1.5 pr-3 pl-3.5 text-left text-[13px] md:flex"
             >
               <span className="text-white/50">{t.journey.next}</span>
               <span key={next?.n ?? "keys"} className="film-next-title text-white/90">
